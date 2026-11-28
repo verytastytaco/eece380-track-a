@@ -1,1 +1,50 @@
 
+# Track A verification
+
+The expected values below were derived from the lossless-line equations. The file contained no student hand calculations when these checks were added.
+
+## Required load cases
+
+The Open, Short, Matched, and Reactive buttons reproduce these inputs. All use Z₀ = 50 Ω, f = 100 MHz, vₚ = 2 × 10⁸ m/s, and line length ℓ = 0.25 m. Thus λ = 2 m and ℓ = λ/8. Distances increase from the load toward the generator. In the table, dₘₐₓ and dₘᵢₙ are in meters, and Zᵢₙ is in ohms.
+
+| Load Zₗ | Expected \|Γₗ\|, phase, VSWR | Actual \|Γₗ\|, phase, VSWR | Expected Zᵢₙ | Actual Zᵢₙ | Expected dₘₐₓ, dₘᵢₙ | Actual dₘₐₓ, dₘᵢₙ | Discrepancy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Open (∞ Ω) | 1, 0°, ∞ | 1, 0°, ∞ | −j50 | −j50 | 0, 0.50 | 0, 0.50 | None |
+| Short (0 Ω) | 1, +180°, ∞ | 1, +180°, ∞ | +j50 | +j50 | 0.50, 0 | 0.50, 0 | None |
+| Matched (50 Ω) | 0, undefined, 1 | 0, undefined, 1 | 50 | 50 | No distinct extrema | No distinct extrema | None |
+| Purely reactive (+j50 Ω) | 1, +90°, ∞ | 1, +90°, ∞ | ∞ (open) | ∞ (open) | 0.25, 0.75 | 0.25, 0.75 | None |
+
+At λ/8, tan(βℓ) = 1. The short gives jZ₀tan(βℓ) = +j50 Ω and the open gives −jZ₀cot(βℓ) = −j50 Ω. For Zₗ = j50 Ω, the input-impedance denominator is Z₀ + jZₗtan(βℓ) = 0. For all three fully reflecting loads, the expected and actual normalized maximum and minimum voltages on a full cycle were 2 and 0. The matched line stayed at 1. The interface marked extrema beyond ℓ.
+
+The open, short, and purely reactive loads have zero real power absorption. Both matching methods correctly reported that a match was impossible. For the matched load, the expected and actual input was 50 + j0 Ω for both the Z₀ quarter-wave section and the λ/4 shorted stub at d = 0. The stub presents zero shunt admittance and can be placed anywhere on a matched line.
+
+## Complex-load matching check
+
+Use the Complex preset. The line settings above are unchanged and Zₗ = 30 + j40 Ω. Dividing (Zₗ − Z₀) by (Zₗ + Z₀) gives Γₗ = j/2, so the expected magnitude, phase, and VSWR are 0.5, +90°, and 3. The first maximum and minimum are expected at 0.25 m and 0.75 m. The tool returned those values, with internal VSWR 3.000000000000001. Expected bare-line input was 150 + j0 Ω. The unrounded result was approximately 150.00000000000006 − j1.18 × 10⁻¹⁴ Ω.
+
+The shortest series move rotates Γₗ to +0.5 at d = λ/8, where the resistance is 150 Ω. The quarter-wave section therefore needs Zₜ = √(50 × 150) Ω. For the stub solutions, Re(y) = 1 occurs at Γ angles −120° and +120°. At those junctions, y = 1 ± j2/√3. The stub lengths are s₁/λ = atan(√3/2)/(2π) and s₂/λ = 1/2 − s₁/λ.
+
+| Network | Expected design | Actual design | Expected input (Ω) | Actual input (Ω, before display rounding) |
+| --- | --- | --- | --- | --- |
+| Quarter-wave | Series d/λ = 1/8, transformer length/λ = 1/4, Zₜ ≈ 86.602540378 Ω | 0.125, 0.25, 86.602540378 Ω | 50 + j0 | 49.99999999999999 + j3.93 × 10⁻¹⁵ |
+| Shorted stub 1 | d/λ = 7/24 ≈ 0.2916666667, s/λ ≈ 0.1135927629 | 0.2916666667, 0.1135927629 | 50 + j0 | 49.99999999999998 + j0 |
+| Shorted stub 2 | d/λ = 11/24 ≈ 0.4583333333, s/λ ≈ 0.3864072371 | 0.4583333333, 0.3864072371 | 50 + j0 | 49.999999999999986 + j0 |
+
+The discrepancies were floating-point roundoff. All three Smith-chart paths ended within 2.23 × 10⁻¹⁶ of Γ = 0. A separate sweep of 576 passive-load and line-length combinations checked the line input against the tangent formula, the matching junctions, and the three evaluated network inputs per run. The largest matching input error in that sweep was 1.13 × 10⁻¹¹ Ω when rounded up.
+
+## Browser and Chapter 2 checks
+
+- Chromium rendered the exact HTML with network access disabled and made no external requests. Presets, input edits, invalid-input handling, zero length, the dense-wave envelope, chart rendering, and a 360 px mobile viewport passed. Managed Chromium blocked direct navigation to `file://`, so direct opening remains a check for a local browser.
+
+### Chapter 2, Example 2-14
+
+[Chapter 2 Part 8, slides 17–19](references/Chapter%202_Part%208.pdf#page=9) gives a 50 Ω line with Zₗ = 25 − j50 Ω at 100 MHz. The example works in wavelengths, so the tool used vₚ = 2 × 10⁸ m/s and ℓ = 0.25 m for the bare-line plot. Neither choice changes the normalized matching lengths.
+
+| Junction | Slides (normalized) | Tool (normalized) | Actual matched input |
+| --- | --- | --- | --- |
+| First | d/λ = 0.063, shorted stub length/λ = 0.09, stub admittance −j1.58 | d/λ = 0.06313033, shorted stub length/λ = 0.08975426, stub admittance −j1.58113883 | 49.999999999999964 − j4.44 × 10⁻¹⁴ Ω |
+| Second | d/λ = 0.207, **open** stub length/λ = 0.16, stub admittance +j1.58 | d/λ = 0.20666139, **shorted** stub length/λ = 0.41024574, stub admittance +j1.58113883 | 50 + j4.44 × 10⁻¹⁴ Ω |
+
+The matching target was 50 + j0 Ω at both junctions. The two stub positions and susceptances agree with the slides to their displayed precision. The slide uses an open stub at the second junction to get the shortest length. The equivalent open length for the tool’s second solution is 0.41024574λ − 0.25λ = 0.16024574λ, which rounds to the slide value.
+
+An independent calculation gives tan(βd) = 2 ± √(5/2) from Re(y) = 1 and stub susceptances of ∓√(5/2). The two shorted-stub results agree with those values within 10⁻¹². The tool’s quarter-wave design for the same load also returned 50 Ω within floating-point roundoff.

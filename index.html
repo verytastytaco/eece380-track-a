@@ -67,7 +67,25 @@
     .match dt { margin-top: .16rem; }
     details > summary { font-weight: 650; cursor: pointer; }
     details p { font-size: .9rem; }
-    .formula { overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+    details h3 { margin: .95rem 0 .35rem; font-size: .88rem; }
+    .equations {
+      display: grid;
+      gap: .6rem;
+      margin-block: .5rem .8rem;
+      padding: .7rem .35rem;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      background: #f6f8f3;
+    }
+    .equations math { font-size: clamp(1rem, 2.6vw, 1.15rem); }
+    .equation-pair {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: .55rem 1.25rem;
+    }
     @media (max-width: 52rem) {
       .layout { grid-template-columns: minmax(0, 1fr); }
     }
@@ -141,13 +159,75 @@
       </section>
       <details class="panel" open>
         <summary>Conventions and formulas</summary>
-        <p>Use the <span class="formula">eʲωᵗ</span> phasor convention and write the load as <span class="formula">Z<sub>L</sub> = R + jX</span>. Positive X is inductive. Distance d starts at the load and increases toward the generator. The entered line ends at d = ℓ.</p>
-        <p class="formula">λ = v<sub>p</sub>/f, β = 2π/λ<br>
-          Γ<sub>L</sub> = (Z<sub>L</sub> − Z₀)/(Z<sub>L</sub> + Z₀)<br>
-          Γ(d) = Γ<sub>L</sub> e<sup>−j2βd</sup><br>
-          |V(d)|/|V⁺| = |1 + Γ(d)|<br>
-          Z(d) = Z₀(1 + Γ(d))/(1 − Γ(d))</p>
-        <p>The phase readout uses the principal angle between −180° and +180°. With φ = ∠Γ<sub>L</sub> in radians, the first maximum and minimum are <span class="formula">[φ mod 2π]/(2β)</span> and <span class="formula">[(φ − π) mod 2π]/(2β)</span>. Use remainders in [0, 2π) and include d = 0. VSWR is <span class="formula">(1 + |Γ<sub>L</sub>|)/(1 − |Γ<sub>L</sub>|)</span>.</p>
+        <p>Use the <math><msup><mi mathvariant="normal">e</mi><mrow><mi>j</mi><mi>ω</mi><mi>t</mi></mrow></msup></math>
+          phasor convention and write the load as
+          <math><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mi>R</mi><mo>+</mo><mi>j</mi><mi>X</mi></math>.
+          Positive X is inductive. Distance d increases from the load toward the generator. The entered line ends at d = ℓ.</p>
+
+        <h3>Wavelength and phase constant</h3>
+        <div class="equations equation-pair">
+          <math display="block">
+            <mi>λ</mi><mo>=</mo><mfrac><msub><mi>v</mi><mi>p</mi></msub><mi>f</mi></mfrac>
+          </math>
+          <math display="block">
+            <mi>β</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>λ</mi></mfrac>
+          </math>
+        </div>
+
+        <h3>Reflection, voltage, and impedance</h3>
+        <div class="equations">
+          <math display="block">
+            <msub><mi>Γ</mi><mi>L</mi></msub><mo>=</mo>
+            <mfrac>
+              <mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>−</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow>
+              <mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow>
+            </mfrac>
+          </math>
+          <math display="block">
+            <mi>Γ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>Γ</mi><mi>L</mi></msub>
+            <msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>j</mi><mn>2</mn><mi>β</mi><mi>d</mi></mrow></msup>
+          </math>
+          <math display="block">
+            <mfrac>
+              <mrow><mo stretchy="false">|</mo><mi>V</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow>
+              <mrow><mo stretchy="false">|</mo><msup><mi>V</mi><mo>+</mo></msup><mo stretchy="false">|</mo></mrow>
+            </mfrac>
+            <mo>=</mo><mo stretchy="false">|</mo><mn>1</mn><mo>+</mo><mi>Γ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo>
+          </math>
+          <math display="block">
+            <mi>Z</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>Z</mi><mn>0</mn></msub>
+            <mfrac>
+              <mrow><mn>1</mn><mo>+</mo><mi>Γ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow>
+              <mrow><mn>1</mn><mo>−</mo><mi>Γ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow>
+            </mfrac>
+          </math>
+        </div>
+
+        <h3>First voltage extrema and VSWR</h3>
+        <p>The phase readout gives the principal angle between −180° and +180°. Use φ = ∠Γ<sub>L</sub> in radians below. Take each remainder in [0, 2π) and include d = 0.</p>
+        <div class="equations">
+          <math display="block">
+            <msub><mi>d</mi><mtext>max</mtext></msub><mo>=</mo>
+            <mfrac>
+              <mrow><mi>φ</mi><mo>mod</mo><mn>2</mn><mi>π</mi></mrow>
+              <mrow><mn>2</mn><mi>β</mi></mrow>
+            </mfrac>
+          </math>
+          <math display="block">
+            <msub><mi>d</mi><mtext>min</mtext></msub><mo>=</mo>
+            <mfrac>
+              <mrow><mo stretchy="false">(</mo><mi>φ</mi><mo>−</mo><mi>π</mi><mo stretchy="false">)</mo><mo>mod</mo><mn>2</mn><mi>π</mi></mrow>
+              <mrow><mn>2</mn><mi>β</mi></mrow>
+            </mfrac>
+          </math>
+          <math display="block">
+            <mtext>VSWR</mtext><mo>=</mo>
+            <mfrac>
+              <mrow><mn>1</mn><mo>+</mo><mo stretchy="false">|</mo><msub><mi>Γ</mi><mi>L</mi></msub><mo stretchy="false">|</mo></mrow>
+              <mrow><mn>1</mn><mo>−</mo><mo stretchy="false">|</mo><msub><mi>Γ</mi><mi>L</mi></msub><mo stretchy="false">|</mo></mrow>
+            </mfrac>
+          </math>
+        </div>
       </details>
     </div>
 
@@ -166,10 +246,59 @@
         <div class="matches" id="match-results"></div>
         <details>
           <summary>Matching equations</summary>
-          <p>The quarter-wave design moves clockwise from the load to the first positive real resistance R′ on the Smith chart. The transformer has <span class="formula">Z<sub>t</sub> = √(Z₀R′)</span> and length λ/4.</p>
-          <p>The two stub junctions satisfy <span class="formula">Re(y) = 1</span>, with <span class="formula">y = Z₀/Z(d) = (1 − Γ(d))/(1 + Γ(d))</span>. For <span class="formula">y = 1 + jb</span>, the shorted stub adds <span class="formula">−j cot(βℓ<sub>s</sub>)</span>. Choose the first positive stub length satisfying <span class="formula">cot(βℓ<sub>s</sub>) = b</span>.</p>
-          <p>For a section of characteristic impedance Z<sub>c</sub>, length s, and termination Z, the impedance at its input is <span class="formula">Z<sub>c</sub>[Z cos(βs) + jZ<sub>c</sub> sin(βs)]/[Z<sub>c</sub> cos(βs) + jZ sin(βs)]</span>. Apply it twice for the quarter-wave design. For a stub design, invert the sum of the two branch admittances at the junction.</p>
-          <p>The calculation uses full-precision lengths. Residual |Γ<sub>in</sub>| measures how close each evaluated input is to a perfect match.</p>
+          <h3>Quarter-wave transformer</h3>
+          <p>Move clockwise from the load to the first positive real resistance R′ on the Smith chart.</p>
+          <div class="equations equation-pair">
+            <math display="block">
+              <msub><mi>Z</mi><mi>t</mi></msub><mo>=</mo>
+              <msqrt><msub><mi>Z</mi><mn>0</mn></msub><msup><mi>R</mi><mo>′</mo></msup></msqrt>
+            </math>
+            <math display="block">
+              <msub><mi>ℓ</mi><mi>t</mi></msub><mo>=</mo><mfrac><mi>λ</mi><mn>4</mn></mfrac>
+            </math>
+          </div>
+
+          <h3>Shorted shunt stub</h3>
+          <p>At both stub junctions, the normalized admittance y has a real part of 1.</p>
+          <div class="equations">
+            <math display="block">
+              <mi>y</mi><mo>=</mo>
+              <mfrac><msub><mi>Z</mi><mn>0</mn></msub><mrow><mi>Z</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></mfrac>
+              <mo>=</mo>
+              <mfrac>
+                <mrow><mn>1</mn><mo>−</mo><mi>Γ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow>
+                <mrow><mn>1</mn><mo>+</mo><mi>Γ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow>
+              </mfrac>
+            </math>
+          </div>
+          <p>For <math><mi>y</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>b</mi></math>,
+            choose the shortest positive stub length ℓ<sub>s</sub> that cancels the junction’s susceptance.</p>
+          <div class="equations">
+            <math display="block">
+              <msub><mi>y</mi><mtext>stub</mtext></msub><mo>=</mo><mo>−</mo><mi>j</mi>
+              <mspace width="0.17em"></mspace><mi>cot</mi><mo stretchy="false">(</mo><mi>β</mi><msub><mi>ℓ</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>j</mi><mi>b</mi>
+            </math>
+          </div>
+
+          <h3>Evaluating the network input</h3>
+          <p>For a section of characteristic impedance Z<sub>c</sub> and termination Z, let
+            <math><mi>θ</mi><mo>=</mo><mi>β</mi><mi>s</mi></math>, where s is the section length.</p>
+          <div class="equations">
+            <math display="block">
+              <msub><mi>Z</mi><mtext>in</mtext></msub><mo>=</mo><msub><mi>Z</mi><mi>c</mi></msub>
+              <mfrac>
+                <mrow>
+                  <mi>Z</mi><mspace width="0.17em"></mspace><mi>cos</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>+</mo>
+                  <mi>j</mi><msub><mi>Z</mi><mi>c</mi></msub><mspace width="0.17em"></mspace><mi>sin</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo>
+                </mrow>
+                <mrow>
+                  <msub><mi>Z</mi><mi>c</mi></msub><mspace width="0.17em"></mspace><mi>cos</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>+</mo>
+                  <mi>j</mi><mi>Z</mi><mspace width="0.17em"></mspace><mi>sin</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo>
+                </mrow>
+              </mfrac>
+            </math>
+          </div>
+          <p>Apply this equation twice for the quarter-wave design. For a stub design, invert the sum of the two branch admittances at the junction. Both calculations use full-precision lengths. Residual |Γ<sub>in</sub>| measures how close the evaluated input is to a perfect match.</p>
         </details>
       </section>
       <section class="panel" aria-labelledby="smith-title">
