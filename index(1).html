@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transmission-Line Explorer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b2a;
+      --muted: #526661;
+      --line: #d8e1da;
+      --paper: #f3f5ef;
+      --panel: #fffefa;
+      --teal: #086e63;
+      --orange: #a94d25;
+      --violet: #69529e;
+      --blue: #266591;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    header { background: #143b36; color: #fffefa; }
+    .wrap { width: min(78rem, 100% - 2rem); margin-inline: auto; }
+    header .wrap { padding-block: clamp(1.75rem, 4vw, 3rem); }
+    .course { margin: 0; color: #b7d9cb; font-size: .8rem; font-weight: 650; letter-spacing: .09em; }
+    h1 { margin: .25rem 0; font: 500 clamp(2rem, 5vw, 3.5rem)/1.08 Georgia, serif; }
+    header p:last-child { margin: .55rem 0 0; color: #d5e9e0; }
+    main { padding-block: 1.25rem 2.5rem; }
+    .layout { display: grid; grid-template-columns: minmax(17rem, .78fr) minmax(0, 1.5fr); gap: 1rem; align-items: start; }
+    .column { min-width: 0; display: grid; gap: 1rem; }
+    .panel { min-width: 0; padding: clamp(.95rem, 2.1vw, 1.5rem); background: var(--panel); border: 1px solid var(--line); border-radius: .85rem; }
+    h2 { margin: 0 0 .65rem; font-size: 1.2rem; letter-spacing: -.018em; }
+    h3 { margin: 0 0 .5rem; font-size: 1rem; }
+    p { margin: .65rem 0; }
+    .note, figcaption { color: var(--muted); font-size: .88rem; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+    .wide { grid-column: 1 / -1; }
+    label { display: grid; align-content: start; gap: .22rem; font-size: .87rem; font-weight: 620; }
+    input, select, button { font: inherit; color: inherit; }
+    input, select { min-width: 0; width: 100%; padding: .5rem .55rem; border: 1px solid #9cac9f; border-radius: .4rem; background: #fff; }
+    input:disabled { opacity: .65; background: var(--paper); }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .presets { display: flex; flex-wrap: wrap; gap: .35rem; margin: .85rem 0 0; }
+    button { cursor: pointer; padding: .28rem .54rem; font-size: .8rem; border-radius: 1rem; border: 1px solid #a4b9ae; background: #f4f9f5; }
+    button:hover { background: #dceee6; }
+    .error { color: #a02720; font-weight: 600; }
+    [hidden] { display: none !important; }
+    dl { margin: 0; }
+    .readouts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: .5rem; padding: .44rem 0; border-bottom: 1px solid var(--line); }
+    dt { color: var(--muted); font-size: .87rem; }
+    dd { margin: 0; overflow-wrap: anywhere; font-size: .9rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .readouts dd { text-align: right; }
+    dd small { display: block; color: var(--muted); font-weight: 400; }
+    figure { margin: 0; }
+    canvas { display: block; width: 100%; }
+    #wave-chart { height: clamp(15rem, 32vw, 20rem); }
+    #smith-chart { height: auto; aspect-ratio: 1; max-width: 28rem; margin-inline: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: 0; margin: .45rem 0; list-style: none; font-size: .81rem; }
+    .legend li { display: flex; gap: .4rem; align-items: center; }
+    .swatch { width: 1.05rem; border-top: 3px solid var(--key); }
+    .dash { border-top-style: dashed; }
+    .dot { width: .55rem; height: .55rem; background: var(--key); border: 0; border-radius: 50%; }
+    .matches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-block: .85rem; }
+    .match { background: #f6f8f3; border: 1px solid var(--line); border-top: 3px solid var(--key); border-radius: .5rem; padding: .75rem; }
+    .match dl { display: grid; gap: .4rem; }
+    .match dt { margin-top: .16rem; }
+    details > summary { font-weight: 650; cursor: pointer; }
+    details p { font-size: .9rem; }
+    .formula { overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+    @media (max-width: 52rem) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 38rem) {
+      .matches { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="course">EECE 380 · TRACK A</p>
+      <h1>Transmission-Line Explorer</h1>
+      <p>Lossless line analysis and impedance matching</p>
+    </div>
+  </header>
+  <main class="wrap layout">
+    <div class="column">
+      <section class="panel" aria-labelledby="line-title">
+        <h2 id="line-title">Line and load</h2>
+        <form id="line-form">
+          <div class="fields">
+            <label>Line impedance Z₀ (Ω)
+              <input id="z0" type="number" step="any" value="50" required>
+            </label>
+            <label>Frequency (MHz)
+              <input id="frequency" type="number" step="any" value="100" required>
+            </label>
+            <label>Phase velocity (m/s)
+              <input id="velocity" type="number" step="any" value="200000000" required>
+            </label>
+            <label>Line length (m)
+              <input id="length" type="number" step="any" value="1" required>
+            </label>
+            <label class="wide">Termination
+              <select id="termination">
+                <option value="finite">Finite impedance</option>
+                <option value="open">Open circuit</option>
+                <option value="short">Short circuit</option>
+              </select>
+            </label>
+            <label>Load resistance R (Ω)
+              <input id="resistance" type="number" step="any" value="30" required>
+            </label>
+            <label>Load reactance X (Ω)
+              <input id="reactance" type="number" step="any" value="40" required>
+            </label>
+          </div>
+          <div class="presets" aria-label="Load presets">
+            <button type="button" data-preset="open">Open</button>
+            <button type="button" data-preset="short">Short</button>
+            <button type="button" data-preset="matched">Matched</button>
+            <button type="button" data-preset="reactive">Reactive</button>
+            <button type="button" data-preset="complex">Complex</button>
+          </div>
+        </form>
+        <p id="error" class="error" role="status" hidden></p>
+      </section>
+      <section class="panel" aria-labelledby="results-title">
+        <h2 id="results-title">Line results</h2>
+        <dl id="line-results" class="readouts" aria-live="polite">
+          <div><dt>Wavelength λ</dt><dd id="wavelength"></dd></div>
+          <div><dt>Load |Γ<sub>L</sub>|</dt><dd id="gamma-magnitude"></dd></div>
+          <div><dt>Load ∠Γ<sub>L</sub></dt><dd id="gamma-phase"></dd></div>
+          <div><dt>VSWR</dt><dd id="vswr"></dd></div>
+          <div><dt>Input impedance at d = ℓ</dt><dd id="line-impedance"></dd></div>
+          <div><dt>First voltage maximum</dt><dd id="voltage-max"></dd></div>
+          <div><dt>First voltage minimum</dt><dd id="voltage-min"></dd></div>
+        </dl>
+        <p class="note">Extrema are measured from the load. An extremum can fall beyond the entered line length.</p>
+      </section>
+      <details class="panel" open>
+        <summary>Conventions and formulas</summary>
+        <p>Use the <span class="formula">eʲωᵗ</span> phasor convention and write the load as <span class="formula">Z<sub>L</sub> = R + jX</span>. Positive X is inductive. Distance d starts at the load and increases toward the generator. The entered line ends at d = ℓ.</p>
+        <p class="formula">λ = v<sub>p</sub>/f, β = 2π/λ<br>
+          Γ<sub>L</sub> = (Z<sub>L</sub> − Z₀)/(Z<sub>L</sub> + Z₀)<br>
+          Γ(d) = Γ<sub>L</sub> e<sup>−j2βd</sup><br>
+          |V(d)|/|V⁺| = |1 + Γ(d)|<br>
+          Z(d) = Z₀(1 + Γ(d))/(1 − Γ(d))</p>
+        <p>The phase readout uses the principal angle between −180° and +180°. With φ = ∠Γ<sub>L</sub> in radians, the first maximum and minimum are <span class="formula">[φ mod 2π]/(2β)</span> and <span class="formula">[(φ − π) mod 2π]/(2β)</span>. Use remainders in [0, 2π) and include d = 0. VSWR is <span class="formula">(1 + |Γ<sub>L</sub>|)/(1 − |Γ<sub>L</sub>|)</span>.</p>
+      </details>
+    </div>
+
+    <div class="column">
+      <section class="panel" aria-labelledby="wave-title">
+        <h2 id="wave-title">Standing wave</h2>
+        <figure>
+          <canvas id="wave-chart" role="img" aria-label="Normalized voltage magnitude versus distance from the load"></canvas>
+          <figcaption id="wave-note">Voltage is normalized to the incident-wave amplitude |V⁺|.</figcaption>
+        </figure>
+      </section>
+      <section class="panel" aria-labelledby="matching-title">
+        <h2 id="matching-title">Matching networks</h2>
+        <p class="note">Designs use the entered frequency and phase velocity for every section. Both the series line and the shorted shunt stub use Z₀. Design lengths are independent of the line length above.</p>
+        <p id="match-message" role="status" hidden></p>
+        <div class="matches" id="match-results"></div>
+        <details>
+          <summary>Matching equations</summary>
+          <p>The quarter-wave design moves clockwise from the load to the first positive real resistance R′ on the Smith chart. The transformer has <span class="formula">Z<sub>t</sub> = √(Z₀R′)</span> and length λ/4.</p>
+          <p>The two stub junctions satisfy <span class="formula">Re(y) = 1</span>, with <span class="formula">y = Z₀/Z(d) = (1 − Γ(d))/(1 + Γ(d))</span>. For <span class="formula">y = 1 + jb</span>, the shorted stub adds <span class="formula">−j cot(βℓ<sub>s</sub>)</span>. Choose the first positive stub length satisfying <span class="formula">cot(βℓ<sub>s</sub>) = b</span>.</p>
+          <p>For a section of characteristic impedance Z<sub>c</sub>, length s, and termination Z, the impedance at its input is <span class="formula">Z<sub>c</sub>[Z cos(βs) + jZ<sub>c</sub> sin(βs)]/[Z<sub>c</sub> cos(βs) + jZ sin(βs)]</span>. Apply it twice for the quarter-wave design. For a stub design, invert the sum of the two branch admittances at the junction.</p>
+          <p>The calculation uses full-precision lengths. Residual |Γ<sub>in</sub>| measures how close each evaluated input is to a perfect match.</p>
+        </details>
+      </section>
+      <section class="panel" aria-labelledby="smith-title">
+        <h2 id="smith-title">Smith chart</h2>
+        <figure>
+          <canvas id="smith-chart" role="img" aria-label="Impedance Smith chart with the load, matching paths, and matched center"></canvas>
+          <ul class="legend" aria-label="Smith chart legend">
+            <li><span class="swatch dot" style="--key:var(--ink)"></span>Load</li>
+            <li><span class="swatch" style="--key:var(--teal)"></span>Quarter-wave design</li>
+            <li><span class="swatch" style="--key:var(--orange)"></span>Stub 1</li>
+            <li><span class="swatch dash" style="--key:var(--violet)"></span>Stub 2</li>
+          </ul>
+          <figcaption>Grid labels show real resistance normalized to Z₀. Paths begin at the load, can share a main-line arc, and end at each network’s calculated input. Hollow markers indicate section junctions.</figcaption>
+        </figure>
+      </section>
+    </div>
+  </main>
+
+  <!-- Physics and matching calculations. This script has no DOM dependencies. -->
+  <script>
+    const TransmissionLine = (() => {
+      const tau = 2 * Math.PI;
+      const complex = (re, im = 0) => ({ re, im });
+      const magnitude = ({ re, im }) => Math.hypot(re, im);
+      // null represents an impedance or admittance pole.
+      function divide(numerator, denominator) {
+        const scale = Math.max(Math.abs(denominator.re), Math.abs(denominator.im));
+        if (scale === 0) return null;
+        const re = denominator.re / scale;
+        const im = denominator.im / scale;
+        const norm = re * re + im * im;
+        return complex(
+          ((numerator.re * re + numerator.im * im) / norm) / scale,
+          ((numerator.im * re - numerator.re * im) / norm) / scale
+        );
+      }
+
+      function modulo(value, period) {
+        const remainder = value % period;
+        const wrapped = remainder < 0 ? remainder + period : remainder;
+        return wrapped === period ? 0 : wrapped;
+      }
+
+      function reflection(load, z0) {
+        if (load === null) return { gamma: complex(1), powerFraction: 0 };
+        const scale = Math.max(z0, Math.abs(load.re), Math.abs(load.im));
+        const r = load.re / scale;
+        const x = load.im / scale;
+        const z = z0 / scale;
+        const gamma = divide(complex(r - z, x), complex(r + z, x));
+        // 1 − |Γ|² from impedance avoids subtracting nearly equal numbers.
+        const powerFraction = 4 * r * z / ((r + z) ** 2 + x ** 2);
+        return { gamma, powerFraction };
+      }
+
+      function sinCos(waves) {
+        const reduced = modulo(waves, 1);
+        // Exact axes and diagonals preserve analytic zeros and poles at these lengths.
+        const eighths = reduced * 8;
+        if (Number.isInteger(eighths)) {
+          const h = Math.SQRT1_2;
+          return {
+            sin: [0, h, 1, h, 0, -h, -1, -h][eighths],
+            cos: [1, h, 0, -h, -1, -h, 0, h][eighths]
+          };
+        }
+        const angle = tau * (reduced > 0.5 ? reduced - 1 : reduced);
+        return { sin: Math.sin(angle), cos: Math.cos(angle) };
+      }
+
+      function alongLine(gamma, waves) {
+        const { sin, cos } = sinCos(2 * waves);
+        return complex(gamma.re * cos + gamma.im * sin, gamma.im * cos - gamma.re * sin);
+      }
+
+      function transform(load, zc, waves) {
+        const { sin, cos } = sinCos(waves);
+        if (sin === 0) return load;
+        // Zc (ZL cos βd + j Zc sin βd) / (Zc cos βd + j ZL sin βd).
+        const scale = load === null ? zc : Math.max(zc, Math.abs(load.re), Math.abs(load.im));
+        const z = zc / scale;
+        const ratio = load === null
+          ? divide(complex(0, -cos), complex(sin))
+          : divide(
+              complex(load.re / scale * cos, load.im / scale * cos + z * sin),
+              complex(z * cos - load.im / scale * sin, load.re / scale * sin)
+            );
+        return ratio === null ? null : complex(zc * ratio.re, zc * ratio.im);
+      }
+
+      function normalizedAdmittance(load, z0) {
+        if (load === null) return complex(0);
+        const scale = Math.max(z0, Math.abs(load.re), Math.abs(load.im));
+        return divide(complex(z0 / scale), complex(load.re / scale, load.im / scale));
+      }
+
+      function impedanceFromAdmittance(y, z0) {
+        if (y === null) return complex(0);
+        return divide(complex(z0), y);
+      }
+
+      function stubAdmittance(waves) {
+        const { sin, cos } = sinCos(waves);
+        return sin === 0 ? null : complex(0, -cos / sin);
+      }
+
+      function addAdmittances(a, b) {
+        return a === null || b === null ? null : complex(a.re + b.re, a.im + b.im);
+      }
+
+      function calculate({ z0, load, wavelength, length }) {
+        const { gamma, powerFraction } = reflection(load, z0);
+        const rho = Math.min(1, magnitude(gamma));
+        const matched = rho === 0;
+        const phase = matched ? null : Math.atan2(gamma.im, gamma.re);
+        const maximum = matched ? null : modulo(phase, tau) / (2 * tau) * wavelength;
+        const minimum = matched ? null : modulo(phase - Math.PI, tau) / (2 * tau) * wavelength;
+        const lengthWaves = length / wavelength;
+        const input = transform(load, z0, (length % wavelength) / wavelength);
+        return {
+          gamma, rho, phase, maximum, minimum, input, lengthWaves,
+          vswr: powerFraction === 0 ? Infinity : (1 + rho) ** 2 / powerFraction,
+          lowerVoltage: powerFraction / (1 + rho),
+          voltageAt: waves => {
+            const local = alongLine(gamma, waves);
+            return Math.hypot(1 + local.re, local.im);
+          },
+          matching: designMatches(load, z0, gamma, rho, phase, powerFraction)
+        };
+      }
+
+      function designMatches(load, z0, gamma, rho, phase, powerFraction) {
+        if (load === null || load.re === 0) return { status: "lossless-load" };
+        if (!(powerFraction > 0)) return { status: "precision" };
+        const distance = phase === null ? 0 : modulo(phase, Math.PI) / (2 * tau);
+        const realCrossing = phase === null || alongLine(gamma, distance).re >= 0;
+        const rootRatio = (1 + rho) / Math.sqrt(powerFraction);
+        const transformerZ = realCrossing ? z0 * rootRatio : z0 / rootRatio;
+        if (!(transformerZ > 0) || !Number.isFinite(transformerZ)) return { status: "precision" };
+
+        const junction = transform(load, z0, distance);
+        const quarter = {
+          distance, length: 0.25, junction, transformerZ,
+          input: transform(junction, transformerZ, 0.25)
+        };
+
+        // Re(y) = 1 implies cos θ = −|Γ| on the constant-|Γ| circle.
+        // At these crossings Im(y) = −2 Im(Γ) / (1 − |Γ|²).
+        const sinTheta = Math.sqrt(powerFraction);
+        const stubJunctions = phase === null ? [{ d: 0, b: 0 }] : [-1, 1].map(sign => {
+          const angle = Math.atan2(sign * sinTheta, -rho);
+          const d = modulo(phase - angle, tau) / (2 * tau);
+          return { d, b: -sign * 2 * rho / sinTheta };
+        }).sort((a, b) => a.d - b.d);
+
+        const stubs = stubJunctions.map(({ d, b }) => {
+          const length = Math.atan2(1, b) / tau;
+          const junction = transform(load, z0, d);
+          const mainY = normalizedAdmittance(junction, z0);
+          const stubY = stubAdmittance(length);
+          return {
+            distance: d, length, junction, mainY, stubY,
+            input: impedanceFromAdmittance(addAdmittances(mainY, stubY), z0)
+          };
+        });
+
+        return { status: phase === null ? "matched" : "designed", quarter, stubs };
+      }
+
+      function transformerPath(design, z0, fraction) {
+        return reflection(transform(design.junction, design.transformerZ, fraction * design.length), z0).gamma;
+      }
+
+      function stubPath(design, z0, fraction) {
+        const addedY = design.stubY === null ? null : complex(0, design.stubY.im * fraction);
+        const load = impedanceFromAdmittance(addAdmittances(design.mainY, addedY), z0);
+        return reflection(load, z0).gamma;
+      }
+
+      return { calculate, alongLine, reflection, transformerPath, stubPath };
+    })();
+  </script>
+
+  <!-- Inputs, readouts, and charts. Physics stays in TransmissionLine above. -->
+  <script>
+    const get = id => document.getElementById(id);
+    const form = get("line-form");
+    const waveCanvas = get("wave-chart");
+    const smithCanvas = get("smith-chart");
+    const css = getComputedStyle(document.documentElement);
+    const color = name => css.getPropertyValue("--" + name).trim();
+    const palette = ["teal", "orange", "violet"];
+    const readoutIds = [
+      "wavelength", "gamma-magnitude", "gamma-phase", "vswr",
+      "line-impedance", "voltage-max", "voltage-min"
+    ];
+
+    let current;
+
+    function number(value, digits = 7) {
+      if (value === 0) return "0";
+      if (value === Infinity) return "∞";
+      if (!Number.isFinite(value)) return "Undefined";
+      return Number(value.toPrecision(digits)).toString().replace("-", "−");
+    }
+
+    function complexText(value, units = "", roundoffScale = 0) {
+      if (value === null) return "∞ " + units + " (open)";
+      if (!Number.isFinite(value.re) || !Number.isFinite(value.im)) return "Outside numeric range";
+      const tolerance = 32 * Number.EPSILON * roundoffScale;
+      const re = Math.abs(value.re) <= tolerance ? 0 : value.re;
+      const im = Math.abs(value.im) <= tolerance ? 0 : value.im;
+      const suffix = units ? " " + units : "";
+      if (im === 0) return number(re) + suffix;
+      const imaginary = "j" + number(Math.abs(im));
+      if (re === 0) return (im < 0 ? "−" : "") + imaginary + suffix;
+      return number(re) + (im < 0 ? " − " : " + ") + imaginary + suffix;
+    }
+
+    function showMessage(element, message) {
+      element.textContent = message;
+      element.hidden = !message;
+    }
+
+    function readInputs() {
+      const z0 = get("z0").valueAsNumber;
+      const frequency = get("frequency").valueAsNumber * 1e6;
+      const velocity = get("velocity").valueAsNumber;
+      const length = get("length").valueAsNumber;
+      const wavelength = velocity / frequency;
+      if (![z0, frequency, velocity, wavelength].every(value => Number.isFinite(value) && value > 0)) {
+        throw new Error("Enter positive values for Z₀, frequency, and phase velocity that give a finite wavelength.");
+      }
+      if (!(Number.isFinite(length) && length >= 0 && Number.isFinite(length / wavelength))) {
+        throw new Error("Enter a nonnegative line length within the numeric range.");
+      }
+      const termination = get("termination").value;
+      if (termination === "open") return { z0, load: null, wavelength, length };
+      const re = termination === "short" ? 0 : get("resistance").valueAsNumber;
+      const im = termination === "short" ? 0 : get("reactance").valueAsNumber;
+      if (!Number.isFinite(re) || re < 0 || !Number.isFinite(im)) {
+        throw new Error("Enter a nonnegative load resistance and a finite reactance. This tool models passive loads.");
+      }
+      return { z0, load: { re, im }, wavelength, length };
+    }
+
+    function renderReadouts({ inputs, result }) {
+      const { length, wavelength } = inputs;
+      const { rho, phase, vswr, input, maximum, minimum } = result;
+      const inputMagnitude = input === null ? 0 : Math.max(Math.abs(input.re), Math.abs(input.im));
+      const values = [
+        number(wavelength) + " m",
+        number(rho),
+        phase === null ? "Undefined (Γ = 0)" : number(phase * 180 / Math.PI) + "°",
+        number(vswr),
+        complexText(input, "Ω", inputMagnitude)
+      ];
+      values.forEach((value, index) => { get(readoutIds[index]).textContent = value; });
+      for (const [id, distance] of [["voltage-max", maximum], ["voltage-min", minimum]]) {
+        const field = get(id);
+        field.textContent = distance === null ? "No distinct extremum" : number(distance) + " m";
+        if (distance !== null) {
+          const note = document.createElement("small");
+          note.textContent = number(distance / wavelength) + " λ" + (distance > length ? " · beyond line" : "");
+          field.append(note);
+        }
+      }
+    }
+
+    function distanceText(waves, wavelength) {
+      return number(waves * wavelength) + " m (" + number(waves) + " λ)";
+    }
+
+    function matchCard(title, key, rows) {
+      const card = document.createElement("article");
+      card.className = "match";
+      card.style.setProperty("--key", color(key));
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const list = document.createElement("dl");
+      for (const [label, value] of rows) {
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const detail = document.createElement("dd");
+        detail.textContent = value;
+        const row = document.createElement("div");
+        row.append(term, detail);
+        list.append(row);
+      }
+      card.append(heading, list);
+      return card;
+    }
+
+    function renderMatching({ inputs, result }) {
+      const container = get("match-results");
+      const message = get("match-message");
+      container.replaceChildren();
+      const { z0, wavelength } = inputs;
+      const { status, quarter, stubs } = result.matching;
+      if (status === "lossless-load") {
+        showMessage(message, "A match is impossible. An open, short, or purely reactive load absorbs no average power, and these lossless sections cannot produce a positive real input impedance.");
+        return;
+      }
+      if (status === "precision") {
+        showMessage(message, "The match could not be resolved within the numeric range of this calculator.");
+        return;
+      }
+
+      let unreliable = false;
+      function evaluatedInput(design) {
+        const gamma = TransmissionLine.reflection(design.input, z0).gamma;
+        const residual = Math.hypot(gamma.re, gamma.im);
+        if (!Number.isFinite(residual) || residual > 1e-8) unreliable = true;
+        return [
+          ["Actual input impedance", complexText(design.input, "Ω", z0)],
+          ["Residual |Γᵢₙ|", number(residual, 3)]
+        ];
+      }
+
+      container.append(matchCard("Quarter-wave", palette[0], [
+        ["Series length", distanceText(quarter.distance, wavelength)],
+        ["Series junction impedance", complexText(quarter.junction, "Ω", z0)],
+        ["Transformer impedance", number(quarter.transformerZ) + " Ω"],
+        ["Transformer length", distanceText(quarter.length, wavelength)],
+        ...evaluatedInput(quarter)
+      ]));
+
+      stubs.forEach((stub, index) => {
+        container.append(matchCard(status === "matched" ? "Shorted stub" : "Shorted stub " + (index + 1), palette[index + 1], [
+          ["Stub position from load", distanceText(stub.distance, wavelength)],
+          ["Shorted stub length", distanceText(stub.length, wavelength)],
+          ["Main-line junction y", complexText(stub.mainY)],
+          ...evaluatedInput(stub)
+        ]));
+      });
+      const matchedNote = "The load is already matched. A Z₀ quarter-wave section preserves the match. A λ/4 shorted stub presents an open at its junction and can be placed anywhere. The design below uses d = 0.";
+      const precisionNote = "At least one computed network has a residual above 10⁻⁸ or is outside numeric range. Inspect its actual input impedance before using the design.";
+      showMessage(message, unreliable ? precisionNote : status === "matched" ? matchedNote : "");
+    }
+
+    function chartContext(canvas) {
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return null;
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(canvas.width / width, canvas.height / height);
+      return { ctx, width, height };
+    }
+
+    function path(ctx, points, stroke, width = 1, dash = []) {
+      ctx.beginPath();
+      let begin = true;
+      for (const [x, y] of points) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+          begin = true;
+        } else if (begin) {
+          ctx.moveTo(x, y);
+          begin = false;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function marker(ctx, x, y, fill, size, stroke = null) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, 2 * Math.PI);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    function canvasMessage(ctx, width, height) {
+      ctx.textAlign = "center";
+      ctx.font = "14px system-ui";
+      ctx.fillStyle = color("muted");
+      ctx.fillText("Enter valid line and load values.", width / 2, height / 2);
+    }
+
+    function drawWave() {
+      const chart = chartContext(waveCanvas);
+      if (!chart) return;
+      const { ctx, width, height } = chart;
+      if (!current) return canvasMessage(ctx, width, height);
+      const { inputs: { length, wavelength }, result } = current;
+      const left = 42;
+      const right = width - 20;
+      const top = 23;
+      const bottom = height - 48;
+      const x = fraction => left + (right - left) * fraction;
+      const y = value => bottom - (bottom - top) * value / 2;
+      const grid = color("line");
+      const dense = result.rho > 0 && result.lengthWaves > Math.max(16, (right - left) / 14);
+      const maximum = 1 + result.rho;
+      const minimum = result.lowerVoltage;
+
+      ctx.font = "11px system-ui";
+      ctx.fillStyle = color("muted");
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (const value of [0, 0.5, 1, 1.5, 2]) {
+        path(ctx, [[left, y(value)], [right, y(value)]], grid);
+        ctx.fillText(number(value), left - 7, y(value));
+      }
+      ctx.textAlign = "left";
+      ctx.fillText("|V| / |V⁺|", left, 9);
+      ctx.textAlign = "center";
+      const ticks = length === 0 ? 0 : width < 440 ? 3 : 5;
+      for (let tick = 0; tick <= ticks; tick++) {
+        const fraction = ticks ? tick / ticks : 0;
+        path(ctx, [[x(fraction), top], [x(fraction), bottom]], grid);
+        ctx.fillText(number(length * fraction, 4), x(fraction), bottom + 13);
+      }
+      ctx.fillText("Distance from load d (m)", (left + right) / 2, height - 10);
+
+      const waveColor = color("orange");
+      if (dense) {
+        ctx.fillStyle = "#fae8dd";
+        ctx.fillRect(left, y(maximum), right - left, y(minimum) - y(maximum));
+        for (const limit of [maximum, minimum]) {
+          path(ctx, [[left, y(limit)], [right, y(limit)]], waveColor, 1.5, [5, 3]);
+        }
+      } else if (length > 0) {
+        const samples = Math.ceil(right - left);
+        const points = Array.from({ length: samples + 1 }, (_, index) => {
+          const fraction = index / samples;
+          const voltage = result.rho === 0 ? 1 : result.voltageAt(fraction * result.lengthWaves);
+          return [x(fraction), y(voltage)];
+        });
+        path(ctx, points, waveColor, 2.5);
+      } else {
+        marker(ctx, left, y(result.voltageAt(0)), waveColor, 4);
+      }
+
+      for (const [distance, limit, key] of [[result.maximum, maximum, "teal"], [result.minimum, minimum, "blue"]]) {
+        if (distance === null || distance > length) continue;
+        const px = x(length === 0 ? 0 : distance / length);
+        path(ctx, [[px, top], [px, bottom]], color(key), 1, [3, 4]);
+        marker(ctx, px, y(limit), color(key), 3.5);
+      }
+      const range = "Range on a full standing-wave cycle: " + number(minimum) + " to " + number(maximum) + ".";
+      const markers = result.rho === 0 ? " The voltage is constant."
+        : " Green and blue mark the first maximum and minimum when they lie on the line.";
+      get("wave-note").textContent = range + markers + (dense ? " The shaded band shows the envelope because the oscillations are too dense to resolve at this scale." : "");
+    }
+
+    function drawSmith() {
+      const chart = chartContext(smithCanvas);
+      if (!chart) return;
+      const { ctx, width, height } = chart;
+      if (!current) return canvasMessage(ctx, width, height);
+      const { inputs: { z0 }, result } = current;
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const radius = Math.min(width, height) / 2 - 22;
+      if (radius <= 0) return;
+      const point = gamma => [centerX + radius * gamma.re, centerY - radius * gamma.im];
+      const circle = (x, y, r, stroke) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      };
+      const grid = "#cedbd4";
+      const border = "#819c90";
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.clip();
+      path(ctx, [[centerX - radius, centerY], [centerX + radius, centerY]], border);
+      for (const resistance of [0.2, 0.5, 1, 2, 5]) {
+        const r = radius / (1 + resistance);
+        circle(centerX + radius - r, centerY, r, grid);
+      }
+      for (const reactance of [0.2, 0.5, 1, 2, 5]) {
+        const r = radius / reactance;
+        for (const sign of [-1, 1]) circle(centerX + radius, centerY + sign * r, r, grid);
+      }
+      ctx.restore();
+      circle(centerX, centerY, radius, border);
+
+      ctx.font = "11px system-ui";
+      ctx.fillStyle = color("muted");
+      ctx.textAlign = "center";
+      for (const resistance of [0, 0.2, 0.5, 1, 2, 5, Infinity]) {
+        const gamma = resistance === Infinity ? 1 : (resistance - 1) / (resistance + 1);
+        ctx.fillText(number(resistance), point({ re: gamma, im: 0 })[0], centerY + 16);
+      }
+      ctx.fillText("+jX", centerX, centerY - radius - 6);
+      ctx.fillText("−jX", centerX, centerY + radius + 14);
+      marker(ctx, centerX, centerY, color("panel"), 3, border);
+
+      const junctions = [];
+      const { quarter, stubs } = result.matching;
+      if (quarter) {
+        const designs = [quarter, ...stubs];
+        // Draw the longest shared line arcs first. The chart uses the same Z0 throughout.
+        designs.map((design, index) => ({ design, index }))
+          .sort((a, b) => b.design.distance - a.design.distance)
+          .forEach(({ design, index }) => {
+            const stroke = color(palette[index]);
+            const dash = index === 2 ? [5, 4] : [];
+            const section = Array.from({ length: 121 }, (_, i) =>
+              point(TransmissionLine.alongLine(result.gamma, design.distance * i / 120)));
+            const continuation = Array.from({ length: 81 }, (_, i) => {
+              const fraction = i / 80;
+              const gamma = index === 0
+                ? TransmissionLine.transformerPath(design, z0, fraction)
+                : TransmissionLine.stubPath(design, z0, fraction);
+              return point(gamma);
+            });
+            path(ctx, section, stroke, 2.5, dash);
+            path(ctx, continuation, stroke, 2.5, dash);
+            const [endX, endY] = continuation[continuation.length - 1];
+            marker(ctx, endX, endY, stroke, 3.5);
+            junctions.push([...section[section.length - 1], stroke]);
+          });
+      }
+      for (const [x, y, stroke] of junctions) marker(ctx, x, y, color("panel"), 4, stroke);
+      marker(ctx, ...point(result.gamma), color("ink"), 4.5, color("panel"));
+    }
+
+    function update() {
+      const finite = get("termination").value === "finite";
+      get("resistance").disabled = !finite;
+      get("reactance").disabled = !finite;
+      let inputs;
+      try {
+        inputs = readInputs();
+      } catch (error) {
+        current = null;
+        showMessage(get("error"), error.message);
+        showMessage(get("match-message"), "");
+        get("match-results").replaceChildren();
+        get("wave-note").textContent = "Voltage is normalized to the incident-wave amplitude |V⁺|.";
+        for (const id of readoutIds) get(id).textContent = "—";
+        drawWave();
+        drawSmith();
+        return;
+      }
+      showMessage(get("error"), "");
+      current = { inputs, result: TransmissionLine.calculate(inputs) };
+      renderReadouts(current);
+      renderMatching(current);
+      drawWave();
+      drawSmith();
+    }
+
+    const presets = {
+      open: ["open", 0, 0],
+      short: ["short", 0, 0],
+      matched: ["finite", 50, 0],
+      reactive: ["finite", 0, 50],
+      complex: ["finite", 30, 40]
+    };
+    form.addEventListener("input", update);
+    form.addEventListener("submit", event => event.preventDefault());
+    form.querySelectorAll("[data-preset]").forEach(button => {
+      button.addEventListener("click", () => {
+        const [termination, resistance, reactance] = presets[button.dataset.preset];
+        const fields = { termination, resistance, reactance, z0: 50, frequency: 100, velocity: 2e8, length: 0.25 };
+        for (const [id, value] of Object.entries(fields)) get(id).value = value;
+        update();
+      });
+    });
+    const observer = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === waveCanvas) drawWave();
+        else drawSmith();
+      }
+    });
+    observer.observe(waveCanvas);
+    observer.observe(smithCanvas);
+    update();
+  </script>
+</body>
+</html>
