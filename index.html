@@ -29,6 +29,7 @@
     main { padding-block: 1.25rem 2.5rem; }
     .layout { display: grid; grid-template-columns: minmax(17rem, .78fr) minmax(0, 1.5fr); gap: 1rem; align-items: start; }
     .column { min-width: 0; display: grid; gap: 1rem; }
+    .sidebar { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; scrollbar-width: thin; }
     .panel { min-width: 0; padding: clamp(.95rem, 2.1vw, 1.5rem); background: var(--panel); border: 1px solid var(--line); border-radius: .85rem; }
     h2 { margin: 0 0 .65rem; font-size: 1.2rem; letter-spacing: -.018em; }
     h3 { margin: 0 0 .5rem; font-size: 1rem; }
@@ -55,7 +56,28 @@
     figure { margin: 0; }
     canvas { display: block; width: 100%; }
     #wave-chart { height: clamp(15rem, 32vw, 20rem); }
-    #smith-chart { height: auto; aspect-ratio: 1; max-width: 28rem; margin-inline: auto; }
+    #smith-chart { height: auto; aspect-ratio: 1; max-width: 48rem; margin-inline: auto; }
+    .smith-panel { scroll-margin-top: 1rem; }
+    .smith-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .65rem; }
+    .smith-heading h2 { margin: 0; }
+    .smith-heading button { min-width: 8.3rem; padding: .45rem .85rem; }
+    .smith-heading button:disabled { cursor: default; opacity: .65; }
+    .smith-guide { --step-color: var(--teal); min-height: 6.65rem; padding: .7rem .85rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: #f6f8f3; }
+    .smith-guide p { margin: .25rem 0 0; color: var(--muted); font-size: .88rem; }
+    .smith-guide-text, .smith-guide-reserve { display: grid; }
+    .smith-guide-text > *, .smith-guide-reserve > * { grid-area: 1 / 1; min-width: 0; }
+    .smith-guide-reserve { visibility: hidden; pointer-events: none; }
+    .smith-stage { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; }
+    .smith-stage h3 { margin: 0; }
+    .smith-stage span { color: var(--step-color); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .smith-stage span:empty { display: none; }
+    .smith-progress { height: 3px; margin-bottom: .55rem; border-radius: 2px; overflow: hidden; background: var(--line); }
+    .smith-progress span { display: block; height: 100%; background: var(--step-color); transform: scaleX(0); transform-origin: left; }
+    .smith-points { display: grid; gap: .3rem; margin: .55rem 0; padding: .6rem 0 0; border-top: 1px solid var(--line); list-style: none; font-size: .83rem; color: var(--muted); }
+    .smith-points strong { color: var(--ink); }
+    .smith-walkthrough { margin-top: .75rem; }
+    .smith-walkthrough ol { padding-inline-start: 1.35rem; font-size: .88rem; }
+    .smith-walkthrough li + li { margin-top: .45rem; }
     .legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: 0; margin: .45rem 0; list-style: none; font-size: .81rem; }
     .legend li { display: flex; gap: .4rem; align-items: center; }
     .swatch { width: 1.05rem; border-top: 3px solid var(--key); }
@@ -88,6 +110,7 @@
     }
     @media (max-width: 52rem) {
       .layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { position: static; max-height: none; overflow: visible; }
     }
     @media (max-width: 38rem) {
       .matches { grid-template-columns: minmax(0, 1fr); }
@@ -103,7 +126,7 @@
     </div>
   </header>
   <main class="wrap layout">
-    <div class="column">
+    <div class="column sidebar">
       <section class="panel" aria-labelledby="line-title">
         <h2 id="line-title">Line and load</h2>
         <form id="line-form">
@@ -301,18 +324,43 @@
           <p>Apply this equation twice for the quarter-wave design. For a stub design, invert the sum of the two branch admittances at the junction. Both calculations use full-precision lengths. Residual |Γ<sub>in</sub>| measures how close the evaluated input is to a perfect match.</p>
         </details>
       </section>
-      <section class="panel" aria-labelledby="smith-title">
-        <h2 id="smith-title">Smith chart</h2>
+      <section class="panel smith-panel" aria-labelledby="smith-title">
+        <div class="smith-heading">
+          <h2 id="smith-title">Smith chart</h2>
+          <button type="button" id="animate-smith" aria-controls="smith-guide smith-chart">Animate drawing</button>
+        </div>
+        <div class="smith-guide" id="smith-guide">
+          <div class="smith-progress" aria-hidden="true"><span id="smith-progress"></span></div>
+          <div class="smith-guide-text">
+            <div role="status" aria-atomic="true">
+              <div class="smith-stage"><span id="smith-step"></span><h3 id="smith-action">Complete chart</h3></div>
+              <p id="smith-explanation">Animate the drawing to see how each network transforms the load impedance.</p>
+            </div>
+            <div class="smith-guide-reserve" id="smith-guide-reserve" aria-hidden="true"></div>
+          </div>
+        </div>
         <figure>
-          <canvas id="smith-chart" role="img" aria-label="Impedance Smith chart with the load, matching paths, and matched center"></canvas>
+          <canvas id="smith-chart" role="img" aria-label="Impedance Smith chart with the load, matching paths, and matched center" aria-describedby="smith-points"></canvas>
           <ul class="legend" aria-label="Smith chart legend">
             <li><span class="swatch dot" style="--key:var(--ink)"></span>Load</li>
             <li><span class="swatch" style="--key:var(--teal)"></span>Quarter-wave design</li>
             <li><span class="swatch" style="--key:var(--orange)"></span>Stub 1</li>
             <li><span class="swatch dash" style="--key:var(--violet)"></span>Stub 2</li>
           </ul>
-          <figcaption>Grid labels show real resistance normalized to Z₀. Paths begin at the load, can share a main-line arc, and end at each network’s calculated input. Hollow markers indicate section junctions.</figcaption>
+          <figcaption>
+            <ul class="smith-points" id="smith-points">
+              <li><strong>L · Load.</strong> The dark dot marks the starting reflection coefficient Γ<sub>L</sub>.</li>
+              <li><strong>Q, S1, S2 · Junctions.</strong> Hollow dots mark where the transformer or either shorted stub connects.</li>
+              <li><strong>IN · Network input.</strong> Colored filled dots show the calculated input. The gray ring at the center marks the ideal match, where Γ = 0 and Z<sub>in</sub> = Z₀.</li>
+              <li><strong>Moving dot.</strong> The ring with a colored center follows the point currently being drawn.</li>
+            </ul>
+            Grid labels show resistance normalized to Z₀. A combined label marks points that share a position at this scale.
+          </figcaption>
         </figure>
+        <details class="smith-walkthrough" id="smith-walkthrough">
+          <summary>Read the drawing steps</summary>
+          <ol id="smith-walkthrough-list"></ol>
+        </details>
       </section>
     </div>
   </main>
@@ -488,15 +536,25 @@
     const form = get("line-form");
     const waveCanvas = get("wave-chart");
     const smithCanvas = get("smith-chart");
+    const smithGrid = document.createElement("canvas");
+    const smithButton = get("animate-smith");
+    const smithGuide = get("smith-guide");
+    const smithProgress = get("smith-progress");
+    const smithStep = get("smith-step");
+    const smithAction = get("smith-action");
+    const smithExplanation = get("smith-explanation");
     const css = getComputedStyle(document.documentElement);
     const color = name => css.getPropertyValue("--" + name).trim();
     const palette = ["teal", "orange", "violet"];
+    const colors = { panel: color("panel"), ink: color("ink"), teal: color("teal") };
     const readoutIds = [
       "wavelength", "gamma-magnitude", "gamma-phase", "vswr",
       "line-impedance", "voltage-max", "voltage-min"
     ];
 
     let current;
+    let smithView;
+    let smithAnimation = null;
 
     function number(value, digits = 7) {
       if (value === 0) return "0";
@@ -643,10 +701,13 @@
       const { width, height } = canvas.getBoundingClientRect();
       if (!width || !height) return null;
       const scale = window.devicePixelRatio || 1;
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
+      const pixelWidth = Math.round(width * scale);
+      const pixelHeight = Math.round(height * scale);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       const ctx = canvas.getContext("2d");
-      ctx.scale(canvas.width / width, canvas.height / height);
+      ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+      ctx.clearRect(0, 0, width, height);
       return { ctx, width, height };
     }
 
@@ -685,6 +746,7 @@
 
     function canvasMessage(ctx, width, height) {
       ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       ctx.font = "14px system-ui";
       ctx.fillStyle = color("muted");
       ctx.fillText("Enter valid line and load values.", width / 2, height / 2);
@@ -757,17 +819,106 @@
       get("wave-note").textContent = range + markers + (dense ? " The shaded band shows the envelope because the oscillations are too dense to resolve at this scale." : "");
     }
 
-    function drawSmith() {
+    function smithTrace(points) {
+      let length = 0;
+      const distances = points.map((point, index) => {
+        if (index > 0) {
+          const previous = points[index - 1];
+          const segment = Math.hypot(point.re - previous.re, point.im - previous.im);
+          if (Number.isFinite(segment)) length += segment;
+        }
+        return length;
+      });
+      return { points, distances, length };
+    }
+
+    function buildSmithDrawing({ inputs: { z0, load, wavelength }, result }) {
+      const { status, quarter, stubs } = result.matching;
+      const steps = [];
+      let duration = 0;
+      function addStep(title, description, stroke, trace = null) {
+        const motion = trace ? Math.min(1700, 850 + 420 * trace.length) : 460;
+        const step = { title, description, stroke, motion, start: duration };
+        duration += trace ? motion + 550 : 1400;
+        return steps.push(step) - 1;
+      }
+
+      const loadNote = status === "matched" ? " The load is already at the matched center."
+        : status === "lossless-load" ? " This load absorbs no average power, so there is no lossless matching path."
+        : status === "precision" ? " The match is outside the calculator’s numeric range."
+        : " All three matching paths start here.";
+      addStep("Locate the load · L", "Zₗ = " + complexText(load, "Ω")
+        + " and |Γₗ| = " + number(result.rho, 5) + "." + loadNote, color("ink"));
+
+      const paths = status === "designed" ? [quarter, ...stubs].map((design, index) => {
+        const transformer = index === 0;
+        const junction = transformer ? "Q" : "S" + index;
+        const name = transformer ? "Quarter-wave transformer" : "Shorted stub " + index;
+        const stroke = color(palette[index]);
+        const section = smithTrace(Array.from({ length: 241 }, (_, i) =>
+          TransmissionLine.alongLine(result.gamma, design.distance * i / 240)));
+        const match = smithTrace(Array.from({ length: 241 }, (_, i) => transformer
+          ? TransmissionLine.transformerPath(design, z0, i / 240)
+          : TransmissionLine.stubPath(design, z0, i / 240)));
+        const atJunction = transformer
+          ? "At Q, the impedance is real at " + complexText(design.junction, "Ω", z0) + "."
+          : "At " + junction + ", the normalized admittance is " + complexText(design.mainY, "", 1) + ".";
+        const seriesStep = design.distance === 0 ? null : addStep(
+          name + " · Approach " + junction,
+          "Move " + distanceText(design.distance, wavelength)
+            + " toward the generator. Γ rotates clockwise at fixed |Γ|. " + atJunction,
+          stroke, section
+        );
+        const operation = transformer
+          ? "Trace the input as the " + number(design.transformerZ, 6)
+            + " Ω section grows to λ/4. At λ/4, R′ transforms to Zₜ²/R′."
+          : "Add " + complexText(design.stubY) + " in parallel using a " + number(design.length, 5)
+            + " λ shorted stub. This cancels the junction’s susceptance at fixed conductance.";
+        const matchStep = addStep(
+          name + " · " + (transformer ? "Transform the resistance" : "Cancel susceptance"),
+          (seriesStep === null ? atJunction + " " : "") + operation
+            + " The input lands at " + complexText(design.input, "Ω", z0) + ".",
+          stroke, match
+        );
+        return { junction, stroke, dash: index === 2 ? [5, 4] : [], distance: design.distance,
+          section, match, seriesStep, matchStep };
+      }) : [];
+
+      // Keep shorter overlapping main-line arcs visible in the completed chart.
+      paths.sort((a, b) => b.distance - a.distance);
+      return { paths, steps, duration, loadNote };
+    }
+
+    function drawSmithTrace(ctx, trace, fraction, point, stroke, dash) {
+      if (fraction <= 0) return null;
+      const { points, distances, length } = trace;
+      const target = length * fraction;
+      const next = fraction < 1 ? distances.findIndex(distance => distance > target) : -1;
+      const visible = (next < 0 ? points : points.slice(0, next)).map(point);
+      if (next > 0) {
+        const [x, y] = visible[visible.length - 1];
+        const [nextX, nextY] = point(points[next]);
+        const t = (target - distances[next - 1]) / (distances[next] - distances[next - 1]);
+        visible.push([x + (nextX - x) * t, y + (nextY - y) * t]);
+      }
+      path(ctx, visible, stroke, 2.5, dash);
+      return visible[visible.length - 1];
+    }
+
+    function resizeSmith() {
       const chart = chartContext(smithCanvas);
       if (!chart) return;
-      const { ctx, width, height } = chart;
-      if (!current) return canvasMessage(ctx, width, height);
-      const { inputs: { z0 }, result } = current;
+      const { width, height } = chart;
       const centerX = width / 2;
       const centerY = height / 2;
       const radius = Math.min(width, height) / 2 - 22;
       if (radius <= 0) return;
       const point = gamma => [centerX + radius * gamma.re, centerY - radius * gamma.im];
+      smithView = { ...chart, point };
+      smithGrid.width = smithCanvas.width;
+      smithGrid.height = smithCanvas.height;
+      const ctx = smithGrid.getContext("2d");
+      ctx.setTransform(smithGrid.width / width, 0, 0, smithGrid.height / height, 0, 0);
       const circle = (x, y, r, stroke) => {
         ctx.beginPath();
         ctx.arc(x, y, r, 0, 2 * Math.PI);
@@ -803,38 +954,197 @@
       ctx.fillText("+jX", centerX, centerY - radius - 6);
       ctx.fillText("−jX", centerX, centerY + radius + 14);
       marker(ctx, centerX, centerY, color("panel"), 3, border);
+      drawSmith();
+    }
 
-      const junctions = [];
-      const { quarter, stubs } = result.matching;
-      if (quarter) {
-        const designs = [quarter, ...stubs];
-        // Draw the longest shared line arcs first. The chart uses the same Z0 throughout.
-        designs.map((design, index) => ({ design, index }))
-          .sort((a, b) => b.design.distance - a.design.distance)
-          .forEach(({ design, index }) => {
-            const stroke = color(palette[index]);
-            const dash = index === 2 ? [5, 4] : [];
-            const section = Array.from({ length: 121 }, (_, i) =>
-              point(TransmissionLine.alongLine(result.gamma, design.distance * i / 120)));
-            const continuation = Array.from({ length: 81 }, (_, i) => {
-              const fraction = i / 80;
-              const gamma = index === 0
-                ? TransmissionLine.transformerPath(design, z0, fraction)
-                : TransmissionLine.stubPath(design, z0, fraction);
-              return point(gamma);
-            });
-            path(ctx, section, stroke, 2.5, dash);
-            path(ctx, continuation, stroke, 2.5, dash);
-            const [endX, endY] = continuation[continuation.length - 1];
-            marker(ctx, endX, endY, stroke, 3.5);
-            junctions.push([...section[section.length - 1], stroke]);
-          });
+    function labelSmithDots({ ctx, width, height }, dots) {
+      const groups = [];
+      for (const { xy: [x, y], label, stroke } of dots) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        const shared = groups.find(group => Math.hypot(x - group.x, y - group.y) < 12);
+        if (shared) shared.labels.add(label);
+        else groups.push({ x, y, labels: new Set([label]), stroke });
       }
-      for (const [x, y, stroke] of junctions) marker(ctx, x, y, color("panel"), 4, stroke);
-      marker(ctx, ...point(result.gamma), color("ink"), 4.5, color("panel"));
+
+      ctx.font = "700 11px system-ui";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      const boxes = [];
+      for (const { x, y, labels, stroke } of groups) {
+        const text = [...labels].join(" / ");
+        const w = ctx.measureText(text).width + 10;
+        const h = 17;
+        const candidates = [
+          [x + 9, y - h - 3], [x - w - 9, y - h - 3],
+          [x + 9, y + 3], [x - w - 9, y + 3]
+        ];
+        const position = candidates.find(([left, top]) => left >= 1 && top >= 1
+          && left + w <= width - 1 && top + h <= height - 1
+          && boxes.every(box => left + w < box.left || left > box.right
+            || top + h < box.top || top > box.bottom)
+          && groups.every(dot => left + w < dot.x - 6 || left > dot.x + 6
+            || top + h < dot.y - 6 || top > dot.y + 6));
+        const [left, top] = position || [
+          Math.max(1, Math.min(x + 9, width - w - 1)), Math.max(1, Math.min(y - h - 3, height - h - 1))
+        ];
+        boxes.push({ left, top, right: left + w, bottom: top + h });
+        ctx.fillStyle = colors.panel;
+        ctx.fillRect(left, top, w, h);
+        ctx.fillStyle = stroke;
+        ctx.fillText(text, left + w / 2, top + h / 2);
+      }
+    }
+
+    function smithStepFraction(index) {
+      if (!smithAnimation || index === null || index < smithAnimation.step) return 1;
+      if (index > smithAnimation.step) return 0;
+      const { start, motion } = current.smithDrawing.steps[index];
+      const t = Math.min(1, (smithAnimation.elapsed - start) / motion);
+      return t * t * (3 - 2 * t);
+    }
+
+    function drawSmith() {
+      if (!smithView) return;
+      const { ctx, width, height, point } = smithView;
+      ctx.clearRect(0, 0, width, height);
+      if (!current) return canvasMessage(ctx, width, height);
+      ctx.drawImage(smithGrid, 0, 0, width, height);
+      const { result, smithDrawing } = current;
+      const junctions = [];
+      const inputs = [];
+      const activePath = smithAnimation && smithDrawing.paths.find(({ seriesStep, matchStep }) =>
+        smithAnimation.step === seriesStep || smithAnimation.step === matchStep);
+      const layers = activePath
+        ? [...smithDrawing.paths.filter(path => path !== activePath), activePath]
+        : smithDrawing.paths;
+      let cursor = null;
+      for (const { junction, stroke, dash, section, match, seriesStep, matchStep } of layers) {
+        if (smithAnimation && smithAnimation.step < (seriesStep ?? matchStep)) continue;
+        const mainFraction = smithStepFraction(seriesStep);
+        const matchFraction = smithStepFraction(matchStep);
+        const mainTip = drawSmithTrace(ctx, section, mainFraction, point, stroke, dash);
+        const matchTip = drawSmithTrace(ctx, match, matchFraction, point, stroke, dash);
+        if (mainFraction === 1 && mainTip) junctions.push({ xy: mainTip, label: junction, stroke });
+        if (matchFraction === 1 && matchTip) inputs.push({ xy: matchTip, label: "IN", stroke });
+        if (mainFraction > 0 && mainFraction < 1) cursor = { xy: mainTip, stroke };
+        if (matchFraction > 0 && matchFraction < 1) cursor = { xy: matchTip, stroke };
+      }
+      for (const { xy, stroke } of inputs) marker(ctx, ...xy, stroke, 4, colors.panel);
+      for (const { xy, stroke } of junctions) marker(ctx, ...xy, colors.panel, 4, stroke);
+      const load = { xy: point(result.gamma), label: "L", stroke: colors.ink };
+      ctx.save();
+      ctx.globalAlpha = smithStepFraction(0);
+      marker(ctx, ...load.xy, load.stroke, 5, colors.panel);
+      ctx.restore();
+      if (cursor) {
+        marker(ctx, ...cursor.xy, colors.panel, 6, cursor.stroke);
+        marker(ctx, ...cursor.xy, cursor.stroke, 2.6);
+      }
+      if (smithStepFraction(0) === 1) labelSmithDots(smithView, [load, ...junctions, ...inputs]);
+    }
+
+    function showSmithStep(title, description, stroke = colors.teal, step = "") {
+      smithGuide.style.setProperty("--step-color", stroke);
+      smithStep.textContent = step;
+      smithAction.textContent = title;
+      smithExplanation.textContent = description;
+    }
+
+    function showCompleteSmith(progress = 0) {
+      smithProgress.style.transform = "scaleX(" + progress + ")";
+      if (!current) {
+        showSmithStep("Chart unavailable", "Enter valid line and load values to draw the Smith chart.");
+        return;
+      }
+      const description = current.smithDrawing.paths.length
+        ? "The chart shows the load, each connection point, and the input of each matching network."
+        : current.smithDrawing.loadNote.trim();
+      showSmithStep("Complete chart", description);
+    }
+
+    function renderSmithWalkthrough(drawing) {
+      get("smith-walkthrough").hidden = !drawing;
+      const steps = drawing?.steps ?? [];
+      const items = steps.map(({ title, description }) => {
+        const item = document.createElement("li");
+        const heading = document.createElement("strong");
+        heading.textContent = title + ". ";
+        item.append(heading, description);
+        return item;
+      });
+      get("smith-walkthrough-list").replaceChildren(...items);
+
+      // Size the live explanation for the longest step so the chart stays in place.
+      const copies = steps.map(({ title, description }, index) => {
+        const copy = document.createElement("div");
+        const stage = document.createElement("div");
+        const counter = document.createElement("span");
+        const heading = document.createElement("h3");
+        const text = document.createElement("p");
+        stage.className = "smith-stage";
+        counter.textContent = "Step " + (index + 1) + " of " + steps.length;
+        heading.textContent = title;
+        text.textContent = description;
+        stage.append(counter, heading);
+        copy.append(stage, text);
+        return copy;
+      });
+      get("smith-guide-reserve").replaceChildren(...copies);
+    }
+
+    function stopSmithAnimation() {
+      if (!smithAnimation) return;
+      cancelAnimationFrame(smithAnimation.frame);
+      smithAnimation = null;
+      smithButton.textContent = "Animate drawing";
+    }
+
+    function finishSmithAnimation() {
+      stopSmithAnimation();
+      showCompleteSmith(1);
+      drawSmith();
+    }
+
+    function animateSmith() {
+      if (!current) return;
+      if (smithAnimation || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finishSmithAnimation();
+        return;
+      }
+      const { steps, duration } = current.smithDrawing;
+      const panel = smithGuide.closest("section");
+      const panelTop = panel.getBoundingClientRect().top;
+      if (panelTop < 0 || panelTop > 96) panel.scrollIntoView({ block: "start" });
+      smithButton.textContent = "Finish drawing";
+      smithAnimation = { frame: null, elapsed: 0, step: -1 };
+      let start;
+      function drawFrame(now) {
+        let elapsed = 0;
+        // The first browser frame can have a timestamp earlier than the click.
+        if (now !== undefined) {
+          start ??= now;
+          elapsed = now - start;
+        }
+        if (elapsed >= duration) {
+          finishSmithAnimation();
+          return;
+        }
+        const index = steps.findLastIndex(step => step.start <= elapsed);
+        if (index !== smithAnimation.step) {
+          const { title, description, stroke } = steps[index];
+          showSmithStep(title, description, stroke, "Step " + (index + 1) + " of " + steps.length);
+          smithAnimation.step = index;
+        }
+        smithAnimation.elapsed = elapsed;
+        smithProgress.style.transform = "scaleX(" + elapsed / duration + ")";
+        drawSmith();
+        smithAnimation.frame = requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
     }
 
     function update() {
+      stopSmithAnimation();
       const finite = get("termination").value === "finite";
       get("resistance").disabled = !finite;
       get("reactance").disabled = !finite;
@@ -843,6 +1153,9 @@
         inputs = readInputs();
       } catch (error) {
         current = null;
+        smithButton.disabled = true;
+        showCompleteSmith();
+        renderSmithWalkthrough(null);
         showMessage(get("error"), error.message);
         showMessage(get("match-message"), "");
         get("match-results").replaceChildren();
@@ -853,7 +1166,11 @@
         return;
       }
       showMessage(get("error"), "");
+      smithButton.disabled = false;
       current = { inputs, result: TransmissionLine.calculate(inputs) };
+      current.smithDrawing = buildSmithDrawing(current);
+      showCompleteSmith();
+      renderSmithWalkthrough(current.smithDrawing);
       renderReadouts(current);
       renderMatching(current);
       drawWave();
@@ -869,6 +1186,7 @@
     };
     form.addEventListener("input", update);
     form.addEventListener("submit", event => event.preventDefault());
+    smithButton.addEventListener("click", animateSmith);
     form.querySelectorAll("[data-preset]").forEach(button => {
       button.addEventListener("click", () => {
         const [termination, resistance, reactance] = presets[button.dataset.preset];
@@ -880,11 +1198,12 @@
     const observer = new ResizeObserver(entries => {
       for (const entry of entries) {
         if (entry.target === waveCanvas) drawWave();
-        else drawSmith();
+        else resizeSmith();
       }
     });
     observer.observe(waveCanvas);
     observer.observe(smithCanvas);
+    resizeSmith();
     update();
   </script>
 </body>
