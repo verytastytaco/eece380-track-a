@@ -48,3 +48,18 @@ The discrepancies were floating-point roundoff. All three Smith-chart paths ende
 The matching target was 50 + j0 Ω at both junctions. The two stub positions and susceptances agree with the slides to their displayed precision. The slide uses an open stub at the second junction to get the shortest length. The equivalent open length for the tool’s second solution is 0.41024574λ − 0.25λ = 0.16024574λ, which rounds to the slide value.
 
 An independent calculation gives tan(βd) = 2 ± √(5/2) from Re(y) = 1 and stub susceptances of ∓√(5/2). The two shorted-stub results agree with those values within 10⁻¹². The tool’s quarter-wave design for the same load also returned 50 Ω within floating-point roundoff.
+
+## Instantaneous voltage
+
+These checks used Z₀ = 50 Ω, f = 100 MHz, vₚ = 2 × 10⁸ m/s and ℓ = 2 m = λ. The incident amplitude was 1. Distance d runs from the load at the right toward the source at the left. The following frames use θ = 0°, 90°, 180°, 270° and 360°, in that order.
+
+| Load | Expected | Observed |
+| --- | --- | --- |
+| Matched, 50 Ω | Zero reflection, flat envelopes at ±1, crest moves one wavelength toward the load per cycle | Reflected voltage was exactly 0. A +1 crest passed d/λ = 1, 0.75, 0.5, 0.25 and 0 in sequence. |
+| Short, 0 Ω | Fixed nodes at d/λ = 0, 0.5 and 1, with antinodes halfway between them | Voltage at all three nodes was exactly 0 at every sampled phase. The plot marked antinodes at 0.25λ and 0.75λ. |
+| Open, ∞ Ω | Fixed antinode at the load with v(0,t) = 2 cos θ | Load voltage was +2, 0, −2, 0 and +2. The two interior nodes stayed at 0.25λ and 0.75λ. |
+| Partial, 100 Ω | Γₗ = 1/3. Envelope magnitude peaks at 4/3 and bottoms out at 2/3. | Peaks were 1.3333333333333333 at d/λ = 0, 0.5 and 1. Minima were 0.6666666666666667 at 0.25 and 0.75. The moving trace stayed inside both envelopes. |
+
+The numerical sweep compared incident, reflected and total voltage against the cosine equations every 0.1° at 17 positions along the line. It included the four loads above, 30 + j40 Ω and +j50 Ω. The largest discrepancy across 367,302 combinations was 3.25 × 10⁻¹⁵ in normalized voltage.
+
+In offline Chromium, the canvas traces agreed with the equations at the quarter-cycle frames, at 37°, and during full cycles of native animation. The Matched/Short and Open/100 Ω pairs shared phase and fixed axes through playback. Scrubbing to 360°, pausing, restarting from both states and switching among all four speeds produced the expected phases. Changing comparison loads preserved the calculator inputs. Each overlay toggled independently, and both plots stacked at 320 and 360 px. The page made zero network requests. The local double-click check described above remains open.

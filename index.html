@@ -56,32 +56,73 @@
     figure { margin: 0; }
     canvas { display: block; width: 100%; }
     #wave-chart { height: clamp(15rem, 32vw, 20rem); }
+    .voltage-header, .voltage-toolbar, .voltage-traces, .voltage-plot-header {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+    }
+    .voltage-header, .voltage-plot-header { justify-content: space-between; }
+    .voltage-header h2 { margin: 0; }
+    .voltage-toolbar { margin-block: .85rem .7rem; }
+    .voltage-toolbar button, .voltage-toolbar select { min-height: 2.5rem; padding: .35rem .7rem; border-radius: .45rem; }
+    .voltage-toolbar label, .voltage-plot-header label { display: inline-flex; align-items: center; gap: .4rem; }
+    .voltage-toolbar select, .voltage-plot-header select { width: auto; }
+    .voltage-toolbar button:disabled { background: #ebedeb; color: #747c78; border-color: #c9cecb; cursor: default; }
+    .voltage-rate { color: var(--muted); font-size: .8rem; }
+    .phase-control { padding: .55rem .75rem; background: #f6f8f3; border: 1px solid var(--line); border-radius: .5rem; }
+    .phase-control label { display: flex; justify-content: space-between; align-items: baseline; }
+    .phase-control output, .load-voltage { font-variant-numeric: tabular-nums; }
+    .phase-control output { color: var(--teal); }
+    .phase-control input { display: block; margin: .4rem 0 .2rem; padding: 0; accent-color: var(--teal); cursor: pointer; }
+    .phase-ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: .72rem; }
+    .voltage-traces { gap: .3rem .85rem; margin: .7rem 0; }
+    .voltage-traces label, .total-key { display: inline-flex; align-items: center; gap: .3rem; min-height: 1.8rem; font-size: .8rem; }
+    .voltage-traces label { font-weight: 500; cursor: pointer; }
+    .voltage-traces input { width: 1rem; height: 1rem; margin: 0; padding: 0; accent-color: var(--teal); }
+    .trace-line { width: 1.55rem; height: 2px; }
+    .trace-total { height: 3px; background: var(--teal); }
+    .trace-incident { background: repeating-linear-gradient(90deg, var(--blue) 0 6px, transparent 6px 10px); }
+    .trace-reflected { background: repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 6px); }
+    .trace-upper { background: repeating-linear-gradient(90deg, var(--violet) 0 8px, transparent 8px 11px, var(--violet) 11px 13px, transparent 13px 16px); }
+    .trace-lower { background: repeating-linear-gradient(90deg, var(--muted) 0 12px, transparent 12px 17px); }
+    .voltage-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: .7rem; }
+    .voltage-plot { min-width: 0; border: 1px solid var(--line); border-radius: .55rem; }
+    .voltage-plot-header { min-height: 3rem; padding: .45rem .65rem; border-bottom: 1px solid var(--line); font-size: .87rem; }
+    .voltage-plot-header select { max-width: 100%; padding: .28rem .35rem; }
+    .voltage-impedance { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .voltage-plot canvas { height: clamp(15rem, 25vw, 18rem); }
+    .voltage-plot figcaption { display: grid; gap: .15rem; padding: 0 .65rem .65rem; font-size: .8rem; }
+    .load-voltage { color: var(--teal); font-weight: 650; }
     #smith-chart { height: auto; aspect-ratio: 1; max-width: 48rem; margin-inline: auto; }
     .smith-panel { scroll-margin-top: 1rem; }
     .smith-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem .8rem; margin: .65rem 0 .85rem; }
     .smith-controls fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     .smith-controls legend { padding: 0; margin-bottom: .22rem; color: var(--muted); font-size: .76rem; font-weight: 650; }
-    .smith-controls button, .smith-segments { min-height: 2.5rem; border-radius: .45rem; }
-    .smith-play { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 5.3rem; background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 650; }
-    .smith-play:hover { background: #07594f; }
-    .smith-play-icon { display: grid; place-items: center; width: .85rem; height: .85rem; }
-    .smith-play-icon::before { content: ""; border-block: .31rem solid transparent; border-inline-start: .53rem solid currentColor; }
-    .smith-play[data-playing="true"] .smith-play-icon::before { width: .5rem; height: .62rem; border: 0; border-inline: .15rem solid currentColor; }
-    .smith-segments { display: inline-flex; border: 1px solid #a4b9ae; background: #f4f9f5; }
-    .smith-segments label { position: relative; display: flex; }
-    .smith-segments label + label { border-inline-start: 1px solid #a4b9ae; }
-    .smith-segments input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-    .smith-segments span { display: grid; place-items: center; padding-inline: .55rem; font-size: .82rem; }
-    .smith-segments label:first-child span { border-start-start-radius: .38rem; border-end-start-radius: .38rem; }
-    .smith-segments label:last-child span { border-start-end-radius: .38rem; border-end-end-radius: .38rem; }
-    .smith-segments input:hover + span { background: #e7f2ea; }
-    .smith-segments input:checked + span { background: #d5e9df; color: #0f5149; }
-    .smith-segments input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: -3px; }
+    .smith-controls button, .segments { min-height: 2.5rem; border-radius: .45rem; }
+    .play-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 5.3rem; background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 650; }
+    .play-button:hover { background: #07594f; }
+    .play-icon { display: grid; place-items: center; width: .85rem; height: .85rem; }
+    .play-icon::before { content: ""; border-block: .31rem solid transparent; border-inline-start: .53rem solid currentColor; }
+    .play-button[data-playing="true"] .play-icon::before { width: .5rem; height: .62rem; border: 0; border-inline: .15rem solid currentColor; }
+    .segments { display: inline-flex; border: 1px solid #a4b9ae; background: #f4f9f5; }
+    .segments label { position: relative; display: flex; }
+    .segments label + label { border-inline-start: 1px solid #a4b9ae; }
+    .segments input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .segments span { display: grid; place-items: center; padding-inline: .55rem; font-size: .82rem; }
+    .segments label:first-child span { border-start-start-radius: .38rem; border-end-start-radius: .38rem; }
+    .segments label:last-child span { border-start-end-radius: .38rem; border-end-end-radius: .38rem; }
+    .segments input:hover + span { background: #e7f2ea; }
+    .segments input:checked + span { background: #d5e9df; color: #0f5149; }
+    .segments input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: -3px; }
     .smith-arrows { display: inline-flex; }
-    .smith-arrows button { min-width: 2.65rem; font-size: 1.12rem; }
+    .smith-arrows button { display: grid; place-items: center; min-width: 2.8rem; padding: 0; background: #edf5ef; color: var(--teal); }
+    .smith-arrows button:enabled:hover { background: #d5e9df; border-color: var(--teal); }
+    .smith-arrows button:enabled:active { background: #c5dfd1; }
     .smith-arrows button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
     .smith-arrows button:last-child { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
     .smith-arrows button:focus-visible { position: relative; z-index: 1; }
+    .step-icon { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; width: 1.1rem; height: 1.1rem; }
+    .step-icon::before { content: ""; width: .15rem; height: .9rem; border-radius: .1rem; background: currentColor; }
+    .step-icon::after { content: ""; width: .62rem; height: .62rem; border-left: .15rem solid currentColor; border-bottom: .15rem solid currentColor; transform: rotate(45deg); }
+    #smith-forward .step-icon { transform: scaleX(-1); }
     .smith-controls button:disabled { background: #ebedeb; border-color: #c9cecb; color: #747c78; cursor: default; }
     .smith-guide { --step-color: var(--teal); min-height: 6.65rem; padding: .7rem .85rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: #f6f8f3; }
     .smith-guide p { margin: .25rem 0 0; color: var(--muted); font-size: .88rem; }
@@ -136,7 +177,7 @@
     @media (max-width: 38rem) {
       .matches { grid-template-columns: minmax(0, 1fr); }
       .smith-controls { display: grid; grid-template-columns: max-content max-content; column-gap: .6rem; justify-content: space-between; }
-      .smith-segments span { min-width: 2rem; padding-inline: .38rem; }
+      .segments span { min-width: 2rem; padding-inline: .38rem; }
       .smith-arrows { justify-self: end; }
     }
   </style>
@@ -286,6 +327,70 @@
           <figcaption id="wave-note">Voltage is normalized to the incident-wave amplitude |V⁺|.</figcaption>
         </figure>
       </section>
+      <section class="panel" id="voltage-panel" aria-labelledby="voltage-title">
+        <div class="voltage-header">
+          <h2 id="voltage-title">Instantaneous voltage</h2>
+          <div class="segments" role="radiogroup" aria-label="Voltage view">
+            <label><input name="voltage-view" type="radio" value="live" checked><span>Live</span></label>
+            <label><input id="voltage-compare" name="voltage-view" type="radio" value="compare"><span>Compare</span></label>
+          </div>
+        </div>
+        <p class="note">The incident wave has unit amplitude. Its phase at the load is θ = ωt. Distance d increases toward the source.</p>
+        <div class="voltage-toolbar" role="group" aria-label="Voltage playback">
+          <button class="play-button" type="button" id="voltage-play" aria-label="Play voltage animation" aria-controls="voltage-plots">
+            <span class="play-icon" aria-hidden="true"></span><span id="voltage-play-label">Play</span>
+          </button>
+          <button type="button" id="voltage-restart" aria-controls="voltage-plots">Restart</button>
+          <label>Speed
+            <select id="voltage-speed" aria-label="Voltage playback speed">
+              <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option><option value="2">2×</option>
+            </select>
+          </label>
+          <span class="voltage-rate" id="voltage-rate">Slowed playback · 4 s/cycle</span>
+        </div>
+        <div class="phase-control">
+          <label for="voltage-phase">Phase θ <output for="voltage-phase" id="voltage-phase-value" aria-live="off">0°</output></label>
+          <input type="range" id="voltage-phase" min="0" max="360" step="0.1" value="0" aria-label="Voltage phase in degrees">
+          <div class="phase-ticks" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
+        </div>
+        <div class="voltage-traces" role="group" aria-label="Voltage curves">
+          <span class="total-key"><span class="trace-line trace-total"></span>Total</span>
+          <label><input id="voltage-incident" type="checkbox"><span class="trace-line trace-incident"></span>Incident</label>
+          <label><input id="voltage-reflected" type="checkbox"><span class="trace-line trace-reflected"></span>Reflected</label>
+          <label><input id="voltage-upper" type="checkbox" checked><span class="trace-line trace-upper"></span>Upper envelope</label>
+          <label><input id="voltage-lower" type="checkbox" checked><span class="trace-line trace-lower"></span>Lower envelope</label>
+        </div>
+        <div id="voltage-plots" class="voltage-plots">
+          <figure class="voltage-plot" id="voltage-left">
+            <div class="voltage-plot-header">
+              <strong id="voltage-live-name">Current load</strong>
+              <label id="voltage-left-picker" hidden>Left load
+                <select id="voltage-left-load">
+                  <option value="matched" selected>Matched</option><option value="short">Short circuit</option>
+                  <option value="open">Open circuit</option><option value="current">Current load</option>
+                </select>
+              </label>
+              <span class="voltage-impedance"></span>
+            </div>
+            <canvas role="img" aria-label="Instantaneous voltage on the line" aria-describedby="voltage-left-caption"></canvas>
+            <figcaption id="voltage-left-caption"><span class="load-voltage"></span><span class="voltage-summary"></span></figcaption>
+          </figure>
+          <figure class="voltage-plot" id="voltage-right" hidden>
+            <div class="voltage-plot-header">
+              <label>Right load
+                <select id="voltage-right-load">
+                  <option value="matched">Matched</option><option value="short" selected>Short circuit</option>
+                  <option value="open">Open circuit</option><option value="current">Current load</option>
+                </select>
+              </label>
+              <span class="voltage-impedance"></span>
+            </div>
+            <canvas role="img" aria-label="Instantaneous voltage on the comparison line" aria-describedby="voltage-right-caption"></canvas>
+            <figcaption id="voltage-right-caption"><span class="load-voltage"></span><span class="voltage-summary"></span></figcaption>
+          </figure>
+        </div>
+      </section>
       <section class="panel" aria-labelledby="matching-title">
         <h2 id="matching-title">Matching networks</h2>
         <p class="note">Designs use the entered frequency and phase velocity for every section. Both the series line and the shorted shunt stub use Z₀. Design lengths are independent of the line length above.</p>
@@ -351,12 +456,12 @@
       <section class="panel smith-panel" aria-labelledby="smith-title">
         <h2 id="smith-title">Smith chart</h2>
         <div class="smith-controls" id="smith-controls" role="group" aria-label="Smith chart playback">
-          <button class="smith-play" id="smith-play" type="button" aria-controls="smith-guide smith-chart">
-            <span class="smith-play-icon" aria-hidden="true"></span><span id="smith-play-label">Play</span>
+          <button class="play-button" id="smith-play" type="button" aria-controls="smith-guide smith-chart">
+            <span class="play-icon" aria-hidden="true"></span><span id="smith-play-label">Play</span>
           </button>
           <fieldset>
             <legend>Speed</legend>
-            <div class="smith-segments">
+            <div class="segments">
               <label><input type="radio" name="smith-speed" value="0.5"><span>0.5×</span></label>
               <label><input type="radio" name="smith-speed" value="1" checked><span>1×</span></label>
               <label><input type="radio" name="smith-speed" value="1.5"><span>1.5×</span></label>
@@ -365,14 +470,14 @@
           </fieldset>
           <fieldset>
             <legend>Mode</legend>
-            <div class="smith-segments">
+            <div class="segments">
               <label><input type="radio" name="smith-mode" value="auto" checked><span>Auto</span></label>
               <label><input type="radio" name="smith-mode" value="steps"><span>Steps</span></label>
             </div>
           </fieldset>
           <div class="smith-arrows" role="group" aria-label="Step navigation">
-            <button id="smith-back" type="button" title="Previous step" aria-label="Previous step" aria-controls="smith-guide smith-chart" disabled>←</button>
-            <button id="smith-forward" type="button" title="Next step" aria-label="Next step" aria-controls="smith-guide smith-chart" disabled>→</button>
+            <button id="smith-back" type="button" title="Previous step" aria-label="Previous step" aria-controls="smith-guide smith-chart" disabled><span class="step-icon" aria-hidden="true"></span></button>
+            <button id="smith-forward" type="button" title="Next step" aria-label="Next step" aria-controls="smith-guide smith-chart" disabled><span class="step-icon" aria-hidden="true"></span></button>
           </div>
         </div>
         <div class="smith-guide" id="smith-guide">
@@ -466,6 +571,23 @@
       function alongLine(gamma, waves) {
         const { sin, cos } = sinCos(2 * waves);
         return complex(gamma.re * cos + gamma.im * sin, gamma.im * cos - gamma.re * sin);
+      }
+
+      // For d measured toward the source, each instantaneous component is
+      // A cos(βd) + B sin(βd). Use Γ directly, including Γ = 0 at a match.
+      function voltageComponents(gamma, time) {
+        const incident = { a: time.cos, b: -time.sin };
+        const reflected = {
+          a: gamma.re * time.cos - gamma.im * time.sin,
+          b: gamma.re * time.sin + gamma.im * time.cos
+        };
+        const total = { a: incident.a + reflected.a, b: incident.b + reflected.b };
+        return { incident, reflected, total };
+      }
+
+      function instantaneousVoltage(component, position) {
+        const value = component.a * position.cos + component.b * position.sin;
+        return value === 0 ? 0 : value;
       }
 
       function transform(load, zc, waves) {
@@ -572,7 +694,8 @@
         return reflection(load, z0).gamma;
       }
 
-      return { calculate, alongLine, reflection, transformerPath, stubPath };
+      return { calculate, alongLine, reflection, transformerPath, stubPath,
+        sinCos, voltageComponents, instantaneousVoltage };
     })();
   </script>
 
@@ -598,6 +721,31 @@
     const color = name => css.getPropertyValue("--" + name).trim();
     const palette = ["teal", "orange", "violet"];
     const colors = { panel: color("panel"), ink: color("ink"), teal: color("teal") };
+    const voltagePanel = get("voltage-panel");
+    const voltageCompare = get("voltage-compare");
+    const voltagePlay = get("voltage-play");
+    const voltageRestart = get("voltage-restart");
+    const voltageSpeed = get("voltage-speed");
+    const voltagePhase = get("voltage-phase");
+    const voltagePhaseValue = get("voltage-phase-value");
+    const voltagePlayback = { degrees: 0, speed: Number(voltageSpeed.value), frame: null, lastTime: null };
+    const voltageCycleMs = 4000;
+    const voltagePens = {
+      total: { stroke: colors.teal, width: 3, dash: [] },
+      incident: { stroke: color("blue"), width: 1.8, dash: [6, 4] },
+      reflected: { stroke: color("orange"), width: 1.8, dash: [2, 4] },
+      upper: { stroke: color("violet"), width: 1.5, dash: [8, 3, 2, 3] },
+      lower: { stroke: color("muted"), width: 1.5, dash: [12, 5] }
+    };
+    const voltagePlots = [...voltagePanel.querySelectorAll(".voltage-plot")].map(figure => ({
+      figure,
+      canvas: figure.querySelector("canvas"),
+      loadSelect: figure.querySelector("select"),
+      impedance: figure.querySelector(".voltage-impedance"),
+      loadValue: figure.querySelector(".load-voltage"),
+      summary: figure.querySelector(".voltage-summary"),
+      view: null
+    }));
     const readoutIds = [
       "wavelength", "gamma-magnitude", "gamma-phase", "vswr",
       "line-impedance", "voltage-max", "voltage-min"
@@ -875,6 +1023,282 @@
       const markers = result.rho === 0 ? " The voltage is constant."
         : " Green and blue mark the first maximum and minimum when they lie on the line.";
       get("wave-note").textContent = range + markers + (dense ? " The shaded band shows the envelope because the oscillations are too dense to resolve at this scale." : "");
+    }
+
+    function voltageScenario(choice) {
+      const { inputs, result } = current;
+      if (choice === "current") return { load: inputs.load, result };
+      const loads = { matched: { re: inputs.z0, im: 0 }, short: { re: 0, im: 0 }, open: null };
+      const load = loads[choice];
+      return { load, result: TransmissionLine.calculate({ ...inputs, load }) };
+    }
+
+    function voltageLandmarks(result, wavelength, fullReflection, dense) {
+      const marks = [];
+      const extent = result.lengthWaves;
+      // The first extrema come from the core calculation. Each repeats every λ/2.
+      for (const [first, high] of [[result.minimum, false], [result.maximum, true]]) {
+        if (first === null) continue;
+        const start = first / wavelength;
+        if (dense && start !== 0) continue;
+        const end = extent + 8 * Number.EPSILON * extent;
+        const last = dense ? 0 : Math.floor((end - start) * 2);
+        for (let k = 0; k <= last; k++) {
+          marks.push({
+            waves: Math.min(extent, start + k / 2),
+            high,
+            kind: high ? (fullReflection ? "antinode" : "peak") : (fullReflection ? "node" : "minimum"),
+            amplitude: high ? 1 + result.rho : result.lowerVoltage
+          });
+        }
+      }
+      return marks;
+    }
+
+    function voltageDescription(load, result) {
+      if (result.rho === 0) return "The crest travels toward the load. The envelopes are flat at +1 and −1.";
+      if (load === null || load.re === 0) {
+        let description = "Full reflection fixes the standing-wave pattern.";
+        if (load === null) description = "The open load is a fixed voltage antinode.";
+        else if (load.im === 0) description = "The shorted load is a fixed voltage node.";
+        return description + " Diamonds mark nodes and triangles mark antinodes.";
+      }
+      return "The wave moves inside a fixed envelope. Diamonds mark minima at " + number(result.lowerVoltage, 5)
+        + " and triangles mark peaks at " + number(1 + result.rho, 5) + ".";
+    }
+
+    function prepareVoltagePlot(plot, scenario, visible, comparing) {
+      const chart = chartContext(plot.canvas);
+      if (!chart) return null;
+      const { width, height } = chart;
+      const { load, result } = scenario;
+      const extent = result.lengthWaves;
+      const left = 28;
+      const right = Math.max(left + 1, width - 16);
+      const top = 28;
+      const bottom = height - 48;
+      const x = waves => extent === 0 ? right : right - (right - left) * (waves / extent);
+      const y = value => (top + bottom) / 2 - value * (bottom - top) / 4;
+      const dense = extent >= right - left;
+      const fullReflection = load === null || load.re === 0;
+      const marks = voltageLandmarks(result, current.inputs.wavelength, fullReflection, dense);
+
+      // Sample fixed spatial phasors once per plot configuration. Include exact
+      // extrema, even when they fall between two screen samples.
+      const positions = new Set([0]);
+      if (extent > 0 && !dense) {
+        const count = Math.ceil(Math.max(right - left, 16 * extent));
+        for (let i = 0; i < count; i++) positions.add(extent * (1 - i / count));
+        for (const mark of marks) positions.add(mark.waves);
+      }
+      const samples = [...positions].sort((a, b) => b - a).map(waves => ({
+        x: x(waves), space: TransmissionLine.sinCos(waves), envelope: result.voltageAt(waves)
+      }));
+
+      const background = document.createElement("canvas");
+      background.width = plot.canvas.width;
+      background.height = plot.canvas.height;
+      const back = background.getContext("2d");
+      back.setTransform(background.width / width, 0, 0, background.height / height, 0, 0);
+      const view = { ...chart, left, right, top, bottom, x, y, dense, marks, samples, visible, result, background, landmarks: null };
+      drawVoltageAxes(view, back, comparing, load);
+
+      for (const [key, sign] of [["upper", 1], ["lower", -1]]) {
+        if (!visible[key]) continue;
+        if (dense) {
+          drawVoltageBand(view, back, sign * result.lowerVoltage, sign * (1 + result.rho), voltagePens[key]);
+        } else {
+          drawVoltageTrace(view, back, voltagePens[key], sample => sign * sample.envelope);
+        }
+      }
+      if (marks.length) {
+        view.landmarks = background.cloneNode(false);
+        const foreground = view.landmarks.getContext("2d");
+        foreground.setTransform(back.getTransform());
+        drawVoltageMarks(view, foreground);
+      }
+      plot.impedance.textContent = "Zₗ = " + complexText(load, "Ω");
+      plot.summary.textContent = voltageDescription(load, result) + (dense
+        ? " Each plot pixel spans at least one wavelength. Bands show the voltage range within a pixel." : "");
+      return view;
+    }
+
+    function drawVoltageAxes(view, ctx, comparing, load) {
+      const { left, right, top, bottom, height, x, y, result } = view;
+      const grid = color("line");
+      ctx.font = "11px system-ui";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = color("muted");
+      ctx.textAlign = "right";
+      for (const value of [-2, -1, 0, 1, 2]) {
+        path(ctx, [[left, y(value)], [right, y(value)]], value === 0 ? "#99afa4" : grid);
+        ctx.fillText(number(value), left - 5, y(value));
+      }
+      ctx.textAlign = "left";
+      ctx.fillText("v / |V⁺|", left, 12);
+      ctx.textAlign = "center";
+      const ticks = result.lengthWaves === 0 ? 0 : comparing || right - left < 400 ? 2 : 4;
+      for (let i = 0; i <= ticks; i++) {
+        const waves = ticks === 0 ? 0 : result.lengthWaves * (1 - i / ticks);
+        const px = x(waves);
+        path(ctx, [[px, top], [px, bottom]], grid);
+        ctx.textAlign = i === ticks ? "right" : i === 0 ? "left" : "center";
+        ctx.fillText(number(waves, 4), px, bottom + 11);
+      }
+      ctx.textAlign = "center";
+      ctx.fillText("d / λ", (left + right) / 2, height - 13);
+      ctx.font = "600 11px system-ui";
+      ctx.textAlign = "left";
+      if (result.lengthWaves > 0) ctx.fillText("Source", left, height - 13);
+      ctx.textAlign = "right";
+      ctx.fillStyle = colors.teal;
+      let loadLabel = "Load";
+      if (load === null) loadLabel = "Load · antinode";
+      else if (load.re === 0 && load.im === 0) loadLabel = "Load · node";
+      if (result.lengthWaves === 0) loadLabel = "Source = load";
+      ctx.fillText(loadLabel, right, height - 13);
+    }
+
+    function drawVoltageTrace(view, ctx, pen, valueAt) {
+      const { samples, y } = view;
+      if (samples.length === 1) {
+        marker(ctx, samples[0].x, y(valueAt(samples[0])), pen.stroke, pen.width);
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(samples[0].x, y(valueAt(samples[0])));
+      for (let i = 1; i < samples.length; i++) {
+        const sample = samples[i];
+        ctx.lineTo(sample.x, y(valueAt(sample)));
+      }
+      ctx.strokeStyle = pen.stroke;
+      ctx.lineWidth = pen.width;
+      ctx.setLineDash(pen.dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Once a whole spatial period fits in a pixel, each pixel contains the
+    // sinusoid's entire range. Drawing that range avoids a spurious slow wave.
+    function drawVoltageBand(view, ctx, low, high, pen) {
+      const { left, right, y } = view;
+      ctx.save();
+      ctx.fillStyle = pen.stroke;
+      ctx.globalAlpha = 0.1;
+      ctx.fillRect(left, y(high), right - left, y(low) - y(high));
+      ctx.restore();
+      for (const value of new Set([low, high])) {
+        path(ctx, [[left, y(value)], [right, y(value)]], pen.stroke, pen.width, pen.dash);
+      }
+    }
+
+    function drawVoltageMarks(view, ctx) {
+      const { x, y, right, left, marks, result } = view;
+      const size = view.dense || result.lengthWaves === 0 ? 4
+        : Math.min(4, Math.max(0.7, (right - left) / (6 * result.lengthWaves)));
+      const labeled = new Set();
+      ctx.lineWidth = Math.min(1.4, size);
+      ctx.strokeStyle = colors.ink;
+      ctx.font = "600 10px system-ui";
+      ctx.textBaseline = "middle";
+      for (const mark of marks) {
+        const px = x(mark.waves);
+        const py = y(mark.amplitude);
+        ctx.beginPath();
+        ctx.moveTo(px, py - size);
+        ctx.lineTo(px + size, py + (mark.high ? size : 0));
+        if (!mark.high) ctx.lineTo(px, py + size);
+        ctx.lineTo(px - size, py + (mark.high ? size : 0));
+        ctx.closePath();
+        ctx.fillStyle = colors.panel;
+        ctx.fill();
+        ctx.stroke();
+        if (!labeled.has(mark.kind)) {
+          labeled.add(mark.kind);
+          const onRight = px > (left + right) / 2;
+          ctx.textAlign = onRight ? "right" : "left";
+          ctx.fillStyle = colors.ink;
+          ctx.fillText(mark.kind, px + (onRight ? -5 : 5), py + (mark.high ? -9 : 10));
+        }
+      }
+    }
+
+    function drawVoltageFrame() {
+      const degrees = voltagePlayback.degrees;
+      const rounded = Math.round(degrees * 10) / 10;
+      voltagePhase.value = rounded;
+      voltagePhaseValue.textContent = number(rounded) + "°";
+      voltagePhase.setAttribute("aria-valuetext", number(rounded) + " degrees");
+      // Both panels project their spatial waves onto this same time phasor.
+      const time = TransmissionLine.sinCos(degrees / 360);
+      for (const plot of voltagePlots) {
+        const view = plot.view;
+        if (!view) continue;
+        const { ctx, width, height, visible, result } = view;
+        const components = TransmissionLine.voltageComponents(result.gamma, time);
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(view.background, 0, 0, width, height);
+        for (const key of ["total", "incident", "reflected"]) {
+          if (key !== "total" && !visible[key]) continue;
+          const component = components[key];
+          if (view.dense) {
+            const amplitude = Math.hypot(component.a, component.b);
+            drawVoltageBand(view, ctx, -amplitude, amplitude, voltagePens[key]);
+          } else {
+            drawVoltageTrace(view, ctx, voltagePens[key],
+              sample => TransmissionLine.instantaneousVoltage(component, sample.space));
+          }
+        }
+        const atLoad = components.total.a;
+        marker(ctx, view.right, view.y(atLoad), colors.teal, 3.3, colors.panel);
+        if (view.landmarks) ctx.drawImage(view.landmarks, 0, 0, width, height);
+        plot.loadValue.textContent = "v(0,t) / |V⁺| = " + number(atLoad, 5);
+      }
+    }
+
+    function setVoltagePlaying(playing) {
+      if (voltagePlayback.frame !== null) cancelAnimationFrame(voltagePlayback.frame);
+      voltagePlayback.lastTime = null;
+      voltagePlayback.frame = playing ? requestAnimationFrame(tickVoltage) : null;
+      const action = playing ? "Pause" : "Play";
+      voltagePlay.dataset.playing = String(playing);
+      voltagePlay.setAttribute("aria-label", action + " voltage animation");
+      get("voltage-play-label").textContent = action;
+    }
+
+    function tickVoltage(timestamp) {
+      const previous = voltagePlayback.lastTime ?? timestamp;
+      voltagePlayback.lastTime = timestamp;
+      const advance = (timestamp - previous) * 360 * voltagePlayback.speed / voltageCycleMs;
+      voltagePlayback.degrees = (voltagePlayback.degrees + advance) % 360;
+      drawVoltageFrame();
+      voltagePlayback.frame = requestAnimationFrame(tickVoltage);
+    }
+
+    function refreshVoltagePlots() {
+      const comparing = voltageCompare.checked;
+      get("voltage-live-name").hidden = comparing;
+      get("voltage-left-picker").hidden = !comparing;
+      voltagePlots[1].figure.hidden = !comparing;
+      voltagePlay.disabled = voltageRestart.disabled = voltagePhase.disabled = !current;
+      if (!current) setVoltagePlaying(false);
+      const visible = {};
+      for (const key of ["incident", "reflected", "upper", "lower"]) {
+        visible[key] = get("voltage-" + key).checked;
+      }
+      for (const plot of voltagePlots) {
+        plot.view = null;
+        if (plot.figure.hidden) continue;
+        if (!current) {
+          const chart = chartContext(plot.canvas);
+          if (chart) canvasMessage(chart.ctx, chart.width, chart.height);
+          plot.impedance.textContent = plot.loadValue.textContent = plot.summary.textContent = "";
+          continue;
+        }
+        const choice = comparing ? plot.loadSelect.value : "current";
+        plot.view = prepareVoltagePlot(plot, voltageScenario(choice), visible, comparing);
+      }
+      drawVoltageFrame();
     }
 
     function smithTrace(points) {
@@ -1275,6 +1699,7 @@
         get("wave-note").textContent = "Voltage is normalized to the incident-wave amplitude |V⁺|.";
         for (const id of readoutIds) get(id).textContent = "—";
         drawWave();
+        refreshVoltagePlots();
         return;
       }
       showMessage(get("error"), "");
@@ -1285,6 +1710,7 @@
       renderReadouts(current);
       renderMatching(current);
       drawWave();
+      refreshVoltagePlots();
     }
 
     const presets = {
@@ -1296,6 +1722,28 @@
     };
     form.addEventListener("input", update);
     form.addEventListener("submit", event => event.preventDefault());
+    voltagePlay.addEventListener("click", () => setVoltagePlaying(voltagePlayback.frame === null));
+    voltageRestart.addEventListener("click", () => {
+      voltagePlayback.degrees = 0;
+      voltagePlayback.lastTime = null;
+      drawVoltageFrame();
+    });
+    voltagePhase.addEventListener("input", () => {
+      setVoltagePlaying(false);
+      voltagePlayback.degrees = voltagePhase.valueAsNumber;
+      drawVoltageFrame();
+    });
+    function syncVoltageSpeed() {
+      voltagePlayback.speed = Number(voltageSpeed.value);
+      get("voltage-rate").textContent = "Slowed playback · "
+        + number(voltageCycleMs / (1000 * voltagePlayback.speed), 3) + " s/cycle";
+    }
+    voltageSpeed.addEventListener("change", syncVoltageSpeed);
+    voltagePanel.addEventListener("change", event => {
+      if (event.target.matches('[name="voltage-view"], .voltage-plot select, .voltage-traces input')) {
+        refreshVoltagePlots();
+      }
+    });
     smithPlay.addEventListener("click", toggleSmithPlayback);
     smithBack.addEventListener("click", () => seekSmithStep(smithPlayback.step - 1));
     smithForward.addEventListener("click", () => seekSmithStep(smithPlayback.step + 1));
@@ -1315,14 +1763,19 @@
       });
     });
     const observer = new ResizeObserver(entries => {
+      let voltageSizeChanged = false;
       for (const entry of entries) {
         if (entry.target === waveCanvas) drawWave();
-        else resizeSmith();
+        else if (entry.target === smithCanvas) resizeSmith();
+        else voltageSizeChanged = true;
       }
+      if (voltageSizeChanged) refreshVoltagePlots();
     });
     observer.observe(waveCanvas);
     observer.observe(smithCanvas);
+    for (const plot of voltagePlots) observer.observe(plot.canvas);
     resizeSmith();
+    syncVoltageSpeed();
     update();
   </script>
 </body>
