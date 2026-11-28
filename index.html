@@ -58,10 +58,31 @@
     #wave-chart { height: clamp(15rem, 32vw, 20rem); }
     #smith-chart { height: auto; aspect-ratio: 1; max-width: 48rem; margin-inline: auto; }
     .smith-panel { scroll-margin-top: 1rem; }
-    .smith-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .65rem; }
-    .smith-heading h2 { margin: 0; }
-    .smith-heading button { min-width: 8.3rem; padding: .45rem .85rem; }
-    .smith-heading button:disabled { cursor: default; opacity: .65; }
+    .smith-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem .8rem; margin: .65rem 0 .85rem; }
+    .smith-controls fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .smith-controls legend { padding: 0; margin-bottom: .22rem; color: var(--muted); font-size: .76rem; font-weight: 650; }
+    .smith-controls button, .smith-segments { min-height: 2.5rem; border-radius: .45rem; }
+    .smith-play { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 5.3rem; background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 650; }
+    .smith-play:hover { background: #07594f; }
+    .smith-play-icon { display: grid; place-items: center; width: .85rem; height: .85rem; }
+    .smith-play-icon::before { content: ""; border-block: .31rem solid transparent; border-inline-start: .53rem solid currentColor; }
+    .smith-play[data-playing="true"] .smith-play-icon::before { width: .5rem; height: .62rem; border: 0; border-inline: .15rem solid currentColor; }
+    .smith-segments { display: inline-flex; border: 1px solid #a4b9ae; background: #f4f9f5; }
+    .smith-segments label { position: relative; display: flex; }
+    .smith-segments label + label { border-inline-start: 1px solid #a4b9ae; }
+    .smith-segments input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .smith-segments span { display: grid; place-items: center; padding-inline: .55rem; font-size: .82rem; }
+    .smith-segments label:first-child span { border-start-start-radius: .38rem; border-end-start-radius: .38rem; }
+    .smith-segments label:last-child span { border-start-end-radius: .38rem; border-end-end-radius: .38rem; }
+    .smith-segments input:hover + span { background: #e7f2ea; }
+    .smith-segments input:checked + span { background: #d5e9df; color: #0f5149; }
+    .smith-segments input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: -3px; }
+    .smith-arrows { display: inline-flex; }
+    .smith-arrows button { min-width: 2.65rem; font-size: 1.12rem; }
+    .smith-arrows button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+    .smith-arrows button:last-child { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+    .smith-arrows button:focus-visible { position: relative; z-index: 1; }
+    .smith-controls button:disabled { background: #ebedeb; border-color: #c9cecb; color: #747c78; cursor: default; }
     .smith-guide { --step-color: var(--teal); min-height: 6.65rem; padding: .7rem .85rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: #f6f8f3; }
     .smith-guide p { margin: .25rem 0 0; color: var(--muted); font-size: .88rem; }
     .smith-guide-text, .smith-guide-reserve { display: grid; }
@@ -114,6 +135,9 @@
     }
     @media (max-width: 38rem) {
       .matches { grid-template-columns: minmax(0, 1fr); }
+      .smith-controls { display: grid; grid-template-columns: max-content max-content; column-gap: .6rem; justify-content: space-between; }
+      .smith-segments span { min-width: 2rem; padding-inline: .38rem; }
+      .smith-arrows { justify-self: end; }
     }
   </style>
 </head>
@@ -325,16 +349,38 @@
         </details>
       </section>
       <section class="panel smith-panel" aria-labelledby="smith-title">
-        <div class="smith-heading">
-          <h2 id="smith-title">Smith chart</h2>
-          <button type="button" id="animate-smith" aria-controls="smith-guide smith-chart">Animate drawing</button>
+        <h2 id="smith-title">Smith chart</h2>
+        <div class="smith-controls" id="smith-controls" role="group" aria-label="Smith chart playback">
+          <button class="smith-play" id="smith-play" type="button" aria-controls="smith-guide smith-chart">
+            <span class="smith-play-icon" aria-hidden="true"></span><span id="smith-play-label">Play</span>
+          </button>
+          <fieldset>
+            <legend>Speed</legend>
+            <div class="smith-segments">
+              <label><input type="radio" name="smith-speed" value="0.5"><span>0.5×</span></label>
+              <label><input type="radio" name="smith-speed" value="1" checked><span>1×</span></label>
+              <label><input type="radio" name="smith-speed" value="1.5"><span>1.5×</span></label>
+              <label><input type="radio" name="smith-speed" value="2"><span>2×</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Mode</legend>
+            <div class="smith-segments">
+              <label><input type="radio" name="smith-mode" value="auto" checked><span>Auto</span></label>
+              <label><input type="radio" name="smith-mode" value="steps"><span>Steps</span></label>
+            </div>
+          </fieldset>
+          <div class="smith-arrows" role="group" aria-label="Step navigation">
+            <button id="smith-back" type="button" title="Previous step" aria-label="Previous step" aria-controls="smith-guide smith-chart" disabled>←</button>
+            <button id="smith-forward" type="button" title="Next step" aria-label="Next step" aria-controls="smith-guide smith-chart" disabled>→</button>
+          </div>
         </div>
         <div class="smith-guide" id="smith-guide">
           <div class="smith-progress" aria-hidden="true"><span id="smith-progress"></span></div>
           <div class="smith-guide-text">
             <div role="status" aria-atomic="true">
               <div class="smith-stage"><span id="smith-step"></span><h3 id="smith-action">Complete chart</h3></div>
-              <p id="smith-explanation">Animate the drawing to see how each network transforms the load impedance.</p>
+              <p id="smith-explanation">Play the drawing to see how each network transforms the load impedance.</p>
             </div>
             <div class="smith-guide-reserve" id="smith-guide-reserve" aria-hidden="true"></div>
           </div>
@@ -537,12 +583,17 @@
     const waveCanvas = get("wave-chart");
     const smithCanvas = get("smith-chart");
     const smithGrid = document.createElement("canvas");
-    const smithButton = get("animate-smith");
+    const smithControls = get("smith-controls");
+    const smithPlay = get("smith-play");
+    const smithPlayLabel = get("smith-play-label");
+    const smithBack = get("smith-back");
+    const smithForward = get("smith-forward");
     const smithGuide = get("smith-guide");
     const smithProgress = get("smith-progress");
     const smithStep = get("smith-step");
     const smithAction = get("smith-action");
     const smithExplanation = get("smith-explanation");
+    const smithReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const css = getComputedStyle(document.documentElement);
     const color = name => css.getPropertyValue("--" + name).trim();
     const palette = ["teal", "orange", "violet"];
@@ -554,7 +605,14 @@
 
     let current;
     let smithView;
-    let smithAnimation = null;
+    const smithPlayback = {
+      mode: smithControls.querySelector('input[name="smith-mode"]:checked').value,
+      speed: Number(smithControls.querySelector('input[name="smith-speed"]:checked').value),
+      step: null,
+      elapsed: 0,
+      frame: null,
+      lastFrameTime: null
+    };
 
     function number(value, digits = 7) {
       if (value === 0) return "0";
@@ -996,10 +1054,12 @@
     }
 
     function smithStepFraction(index) {
-      if (!smithAnimation || index === null || index < smithAnimation.step) return 1;
-      if (index > smithAnimation.step) return 0;
+      const { step, elapsed } = smithPlayback;
+      if (step === null || index === null || index < step) return 1;
+      if (index > step) return 0;
       const { start, motion } = current.smithDrawing.steps[index];
-      const t = Math.min(1, (smithAnimation.elapsed - start) / motion);
+      if (smithReducedMotion.matches || elapsed >= start + motion) return 1;
+      const t = (elapsed - start) / motion;
       return t * t * (3 - 2 * t);
     }
 
@@ -1010,16 +1070,18 @@
       if (!current) return canvasMessage(ctx, width, height);
       ctx.drawImage(smithGrid, 0, 0, width, height);
       const { result, smithDrawing } = current;
+      const { step } = smithPlayback;
       const junctions = [];
       const inputs = [];
-      const activePath = smithAnimation && smithDrawing.paths.find(({ seriesStep, matchStep }) =>
-        smithAnimation.step === seriesStep || smithAnimation.step === matchStep);
+      const complete = step === null || (step === smithDrawing.steps.length - 1 && smithStepFraction(step) === 1);
+      const activePath = !complete && smithDrawing.paths.find(({ seriesStep, matchStep }) =>
+        step === seriesStep || step === matchStep);
       const layers = activePath
         ? [...smithDrawing.paths.filter(path => path !== activePath), activePath]
         : smithDrawing.paths;
       let cursor = null;
       for (const { junction, stroke, dash, section, match, seriesStep, matchStep } of layers) {
-        if (smithAnimation && smithAnimation.step < (seriesStep ?? matchStep)) continue;
+        if (step !== null && step < (seriesStep ?? matchStep)) continue;
         const mainFraction = smithStepFraction(seriesStep);
         const matchFraction = smithStepFraction(matchStep);
         const mainTip = drawSmithTrace(ctx, section, mainFraction, point, stroke, dash);
@@ -1092,59 +1154,111 @@
       get("smith-guide-reserve").replaceChildren(...copies);
     }
 
-    function stopSmithAnimation() {
-      if (!smithAnimation) return;
-      cancelAnimationFrame(smithAnimation.frame);
-      smithAnimation = null;
-      smithButton.textContent = "Animate drawing";
+    function updateSmithControls() {
+      const { mode, frame, step } = smithPlayback;
+      const manual = mode === "steps";
+      const playing = frame !== null;
+      const stepCount = current?.smithDrawing.steps.length ?? 0;
+      smithPlay.disabled = manual || !current;
+      smithPlay.dataset.playing = String(playing);
+      smithPlayLabel.textContent = playing ? "Pause" : "Play";
+      smithBack.disabled = !manual || step === null || step <= 0;
+      smithForward.disabled = !manual || step === null || step >= stepCount - 1;
     }
 
-    function finishSmithAnimation() {
-      stopSmithAnimation();
-      showCompleteSmith(1);
+    function showSmithDrawingStep(index) {
+      const { steps } = current.smithDrawing;
+      const { title, description, stroke } = steps[index];
+      smithPlayback.step = index;
+      showSmithStep(title, description, stroke, "Step " + (index + 1) + " of " + steps.length);
+    }
+
+    function drawSmithPosition() {
+      const { steps, duration } = current.smithDrawing;
+      const { mode, step, elapsed } = smithPlayback;
+      const progress = mode === "steps" || smithReducedMotion.matches
+        ? (step + 1) / steps.length
+        : elapsed / duration;
+      smithProgress.style.transform = "scaleX(" + progress + ")";
       drawSmith();
     }
 
-    function animateSmith() {
-      if (!current) return;
-      if (smithAnimation || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        finishSmithAnimation();
+    function seekSmithStep(index) {
+      const { steps, duration } = current.smithDrawing;
+      const { start, motion } = steps[index];
+      smithPlayback.elapsed = index === steps.length - 1 ? duration : start + motion;
+      showSmithDrawingStep(index);
+      updateSmithControls();
+      drawSmithPosition();
+    }
+
+    function pauseSmithPlayback() {
+      if (smithPlayback.frame !== null) cancelAnimationFrame(smithPlayback.frame);
+      smithPlayback.frame = null;
+      smithPlayback.lastFrameTime = null;
+    }
+
+    function resetSmithPlayback(progress = 0) {
+      pauseSmithPlayback();
+      if (current && smithPlayback.mode === "steps") {
+        seekSmithStep(0);
         return;
       }
+      smithPlayback.step = null;
+      smithPlayback.elapsed = 0;
+      showCompleteSmith(progress);
+      updateSmithControls();
+      drawSmith();
+    }
+
+    function tickSmithPlayback(timestamp) {
+      // A click or resume can occur after the timestamp of the upcoming frame.
+      const previous = smithPlayback.lastFrameTime ?? timestamp;
+      smithPlayback.lastFrameTime = timestamp;
+      smithPlayback.elapsed += (timestamp - previous) * smithPlayback.speed;
       const { steps, duration } = current.smithDrawing;
+      if (smithPlayback.elapsed >= duration) {
+        resetSmithPlayback(1);
+        return;
+      }
+      const index = steps.findLastIndex(step => step.start <= smithPlayback.elapsed);
+      const stepChanged = index !== smithPlayback.step;
+      if (stepChanged) showSmithDrawingStep(index);
+      if (stepChanged || !smithReducedMotion.matches) drawSmithPosition();
+      smithPlayback.frame = requestAnimationFrame(tickSmithPlayback);
+    }
+
+    function toggleSmithPlayback() {
+      if (!current || smithPlayback.mode !== "auto") return;
+      if (smithPlayback.frame !== null) {
+        pauseSmithPlayback();
+        updateSmithControls();
+        return;
+      }
       const panel = smithGuide.closest("section");
       const panelTop = panel.getBoundingClientRect().top;
       if (panelTop < 0 || panelTop > 96) panel.scrollIntoView({ block: "start" });
-      smithButton.textContent = "Finish drawing";
-      smithAnimation = { frame: null, elapsed: 0, step: -1 };
-      let start;
-      function drawFrame(now) {
-        let elapsed = 0;
-        // The first browser frame can have a timestamp earlier than the click.
-        if (now !== undefined) {
-          start ??= now;
-          elapsed = now - start;
-        }
-        if (elapsed >= duration) {
-          finishSmithAnimation();
-          return;
-        }
-        const index = steps.findLastIndex(step => step.start <= elapsed);
-        if (index !== smithAnimation.step) {
-          const { title, description, stroke } = steps[index];
-          showSmithStep(title, description, stroke, "Step " + (index + 1) + " of " + steps.length);
-          smithAnimation.step = index;
-        }
-        smithAnimation.elapsed = elapsed;
-        smithProgress.style.transform = "scaleX(" + elapsed / duration + ")";
-        drawSmith();
-        smithAnimation.frame = requestAnimationFrame(drawFrame);
+      if (smithPlayback.step === null || smithPlayback.elapsed >= current.smithDrawing.duration) {
+        smithPlayback.elapsed = 0;
+        showSmithDrawingStep(0);
       }
-      drawFrame();
+      smithPlayback.frame = requestAnimationFrame(tickSmithPlayback);
+      updateSmithControls();
+      drawSmithPosition();
+    }
+
+    function changeSmithMode(mode) {
+      pauseSmithPlayback();
+      smithPlayback.mode = mode;
+      if (current && mode === "steps") {
+        seekSmithStep(smithPlayback.step ?? 0);
+        return;
+      }
+      updateSmithControls();
+      if (current && smithPlayback.step !== null) drawSmithPosition();
     }
 
     function update() {
-      stopSmithAnimation();
       const finite = get("termination").value === "finite";
       get("resistance").disabled = !finite;
       get("reactance").disabled = !finite;
@@ -1153,8 +1267,7 @@
         inputs = readInputs();
       } catch (error) {
         current = null;
-        smithButton.disabled = true;
-        showCompleteSmith();
+        resetSmithPlayback();
         renderSmithWalkthrough(null);
         showMessage(get("error"), error.message);
         showMessage(get("match-message"), "");
@@ -1162,19 +1275,16 @@
         get("wave-note").textContent = "Voltage is normalized to the incident-wave amplitude |V⁺|.";
         for (const id of readoutIds) get(id).textContent = "—";
         drawWave();
-        drawSmith();
         return;
       }
       showMessage(get("error"), "");
-      smithButton.disabled = false;
       current = { inputs, result: TransmissionLine.calculate(inputs) };
       current.smithDrawing = buildSmithDrawing(current);
-      showCompleteSmith();
+      resetSmithPlayback();
       renderSmithWalkthrough(current.smithDrawing);
       renderReadouts(current);
       renderMatching(current);
       drawWave();
-      drawSmith();
     }
 
     const presets = {
@@ -1186,7 +1296,16 @@
     };
     form.addEventListener("input", update);
     form.addEventListener("submit", event => event.preventDefault());
-    smithButton.addEventListener("click", animateSmith);
+    smithPlay.addEventListener("click", toggleSmithPlayback);
+    smithBack.addEventListener("click", () => seekSmithStep(smithPlayback.step - 1));
+    smithForward.addEventListener("click", () => seekSmithStep(smithPlayback.step + 1));
+    smithControls.addEventListener("change", event => {
+      if (event.target.name === "smith-mode") changeSmithMode(event.target.value);
+      if (event.target.name === "smith-speed") smithPlayback.speed = Number(event.target.value);
+    });
+    smithReducedMotion.addEventListener("change", () => {
+      if (current && smithPlayback.step !== null) drawSmithPosition();
+    });
     form.querySelectorAll("[data-preset]").forEach(button => {
       button.addEventListener("click", () => {
         const [termination, resistance, reactance] = presets[button.dataset.preset];
