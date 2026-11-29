@@ -63,3 +63,17 @@ These checks used Z₀ = 50 Ω, f = 100 MHz, vₚ = 2 × 10⁸ m/s and ℓ = 2 m
 The numerical sweep compared incident, reflected and total voltage against the cosine equations every 0.1° at 17 positions along the line. It included the four loads above, 30 + j40 Ω and +j50 Ω. The largest discrepancy across 367,302 combinations was 3.25 × 10⁻¹⁵ in normalized voltage.
 
 In offline Chromium, the canvas traces agreed with the equations at the quarter-cycle frames, at 37°, and during full cycles of native animation. The Matched/Short and Open/100 Ω pairs shared phase and fixed axes through playback. Scrubbing to 360°, pausing, restarting from both states and switching among all four speeds produced the expected phases. Changing comparison loads preserved the calculator inputs. Each overlay toggled independently, and both plots stacked at 320 and 360 px. The page made zero network requests. The local double-click check described above remains open.
+
+## Where the AI Went Wrong
+
+I reported that the Smith chart animation was stuck on step 1. That mattered because step 1 just locates the load. For the Complex preset, a 50 Ω line with a 30 + j40 Ω load starts at Γ = j/2. The next six steps should show how the quarter-wave transformer and each of the two shorted stubs reach the center of the chart, where the input is 50 Ω. With playback frozen, I couldn’t follow any of those paths.
+
+The AI had started the animation clock when the button was clicked. A browser can give the first animation frame a timestamp slightly earlier than the click. To reproduce the freeze, the AI simulated a click at 1000 ms and a first frame stamped 992 ms. The code calculated −8 ms of elapsed time and looked for a step that had already started. Step 1 started at zero, so the lookup failed before the next frame could be drawn.
+
+The AI fixed the timing by starting the clock on the first animation frame. With the same timestamps, that frame counted as 0 ms. All seven steps played in order, and the finished chart matched the original static chart pixel for pixel.
+
+### Timing check and evidence
+
+The browser replay used the **Complex** preset at 100 MHz, with phase velocity 2 × 10⁸ m/s and line length 0.25 m. In the saved draft, the click handler called `drawFrame(performance.now())`. With the click clock set to 1000 ms and the first animation callback invoked at 992 ms, the search for a step with `step.start <= -8` returned index −1. Reading `steps[-1]` raised a `TypeError`. The label stayed on **Step 1 of 7** and no new frame was queued. The timestamps were controlled test inputs.
+
+The fixed version calls `drawFrame()` on the click to display step 1, then sets its start time from the first callback. After the callback at 992 ms, the replay advanced to each remaining step and compared the final canvas with the complete chart drawn before playback. The current controller also passed a separate browser run in **Auto** at **2×**, with a pause and resume. [Timing fix in commit 4f991e1](https://github.com/verytastytaco/eece380-track-a/blob/4f991e1c3b36a82376e894a469fd5dc5c511ec8f/index.html#L1119)
