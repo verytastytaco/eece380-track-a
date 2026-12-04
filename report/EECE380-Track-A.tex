@@ -1,0 +1,201 @@
+% Self-contained editable source. Compile twice with pdflatex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,tabularx,array,fancyhdr}
+\usepackage[margin=21mm,top=20mm,bottom=21mm,footskip=10mm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{182E36}
+\definecolor{teal}{HTML}{14635F}
+\definecolor{muted}{HTML}{445B60}
+\definecolor{rulecolor}{HTML}{C0CDCB}
+\definecolor{warm}{HTML}{A64A24}
+\definecolor{shade}{HTML}{EFF5F3}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Transmission-Line Explorer},pdfauthor={Dimitri Nassar},pdfsubject={EECE 380, Track A}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.28}
+\arrayrulecolor{rulecolor}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{.4pt}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted} EECE 380\quad /\quad Transmission-Line Explorer}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted} Dimitri Nassar\quad /\quad \thepage}
+\newcommand{\pageheading}[1]{\par{\sffamily\bfseries\fontsize{22}{25}\selectfont\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\subhead}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{teal}#1\par}\nobreak}
+\newcommand{\tabletitle}[1]{\par\addvspace{5pt}{\small\sffamily\bfseries\color{ink}#1\par}\nobreak}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\oh}{\,\Omega}
+\newcommand{\jin}{\mathrm{j}}
+\newcommand{\zin}{Z_{\mathrm{in}}}
+\newcommand{\gl}{\Gamma_L}
+\newcommand{\un}{\textit{none}}
+\newcommand{\entry}[1]{\textbf{#1}\enspace}
+\newcommand{\flag}[1]{{\color{warm}\textsf{[#1]}}}
+\raggedbottom
+\begin{document}
+{\sffamily\small\bfseries\color{teal}American University of Beirut\quad /\quad Electrical and Computer Engineering\par}
+{\sffamily\bfseries\fontsize{29}{32}\selectfont\color{ink}Transmission-Line Explorer\par}
+{\sffamily\large EECE 380\enspace Engineering Electromagnetics\par}
+{\sffamily\color{muted}Dimitri Nassar\hfill Track A\enspace /\enspace Extra-credit project\par}
+\vspace{2pt}{\color{teal}\hrule height 1pt}\vspace{3pt}
+\subhead{Specification}
+The Explorer models a uniform lossless line in sinusoidal steady state. Its inputs are real characteristic impedance $Z_0>0$, a passive load $Z_L=R+\jin X$ with $R\geq0$ (or an ideal open or short), frequency $f$, phase velocity $v_p$, and line length $\ell$. The model uses the $e^{\jin\omega t}$ convention with $\omega=2\pi f$. Distance $d$ starts at the load and increases toward the generator, so the input is at $d=\ell$. With $\beta=2\pi/\lambda$ and $\lambda=v_p/f$, the load and local reflection coefficients are
+\[
+ \gl=\frac{Z_L-Z_0}{Z_L+Z_0}=\rho e^{\jin\phi},\qquad
+ \Gamma(d)=\gl e^{-\jin 2\beta d},\qquad
+ Z(d)=Z_0\frac{1+\Gamma(d)}{1-\Gamma(d)} .
+\]
+The page opens with a $4\unit m$, $50\oh$ line and a $40+\jin30\oh$ load. The readouts give $\rho$, phase $\phi$, voltage standing-wave ratio (VSWR), $\zin$ and the first voltage maximum and minimum. The magnitude plot shows $|V(d)|/|V^+|=|1+\Gamma(d)|$, where $|V^+|$ is the incident amplitude. The Smith chart traces the load to a real resistance for a quarter-wave transformer, or to either of two junctions for a shorted shunt stub. Each design reports its actual input impedance. The slowed animation places the source on the left and the load on the right. Its shared phase control lets two loads be compared at the same instant, with incident, reflected and envelope overlays. With unit incident amplitude the moving trace is
+\[
+ v(d,t)=\cos(\omega t+\beta d)+\rho\cos(\omega t-\beta d+\phi).
+\]
+At a match the reflected term is exactly zero.
+\subhead{Hand calculations for the four prescribed loads}
+All four presets use $Z_0=50\oh$, $f=100\unit{MHz}$, $v_p=2.00\times10^8\unit{m/s}$ and $\ell=0.25\unit m$. Thus $\lambda=(2.00\times10^8)/(1.00\times10^8)=2\unit m$, $\beta=\pi\unit{rad/m}$ and $\beta\ell=\pi/4$. Set $u=\tan(\beta\ell)=1$. Then
+\[
+ \zin=Z_0\frac{Z_L+\jin Z_0 u}{Z_0+\jin Z_L u},\qquad
+ \mathrm{VSWR}=\frac{1+\rho}{1-\rho}.
+\]
+A maximum requires $\phi-2\beta d=0\pmod{2\pi}$, a minimum requires $\phi-2\beta d=\pi\pmod{2\pi}$. Choose the smallest $d\geq0$ in each case, including $d=0$.
+
+\entry{Short.}$Z_L=0$ gives $\gl=-1$ and $\zin=\jin50u=+\jin50\oh$. With $\phi=\pi$, the load is a minimum and the first maximum is at $\lambda/4=0.50\unit m$.
+
+\entry{Open.}As $Z_L\to\infty$, $\gl\to+1$ and $\zin=50/(\jin u)=-\jin50\oh$. Here $\phi=0$, so the first maximum is at the load and the first minimum is at $0.50\unit m$.
+
+\entry{Matched.}$Z_L=50\oh$ gives $\gl=0$, $\zin=50(50+\jin50)/(50+\jin50)=50\oh$ and VSWR $=1$. The reflected wave has zero amplitude, so its phase is undefined and the flat magnitude has no distinct extrema.
+
+\entry{Purely reactive.}$Z_L=+\jin50\oh$ gives $\gl=(\jin-1)/(\jin+1)=\jin$. The input denominator $50+\jin(\jin50)=0$ gives an open input. With $\phi=\pi/2$, the first maximum is at $\lambda/8=0.25\unit m$ and the first minimum at $3\lambda/8=0.75\unit m$. For this load, the open and the short, $\rho=1$ and the minimum magnitude is zero, so VSWR is infinite.
+\newpage
+\pageheading{Matching a complex load}
+Chapter 2, Example 2-14 specifies $Z_L=25-\jin50\oh$ on a $50\oh$ line. The browser check used $100\unit{MHz}$ and $\lambda=2\unit m$. The Explorer uses the same phase velocity for all sections and designs the networks at one frequency. The following lengths are fractions of $\lambda$ and apply to a network built out from the load, independently of the length entered for the bare-line plot.
+\subhead{Two locations for a single shorted shunt stub}
+Normalize impedance as $z=Z/Z_0$ and admittance as $y=1/z=Z_0Y$. The load gives $z_L=0.5-\jin$ and $y_L=1/(0.5-\jin)=0.4+\jin0.8$. A shunt stub adds only imaginary admittance. The main line must first carry the load to a junction with $\operatorname{Re}(y)=1$.
+
+Let $t=\tan(\beta d)$, where $d$ is the load-to-junction distance. Multiplying the numerator and denominator of the transformed admittance by the denominator's conjugate isolates the real part.
+\[
+ y(d)=\frac{y_L+\jin t}{1+\jin y_Lt}
+     =\frac{0.4+\jin(0.8+t)}{(1-0.8t)+\jin0.4t},\qquad
+ \operatorname{Re}(y)=\frac{0.4(1+t^2)}{(1-0.8t)^2+(0.4t)^2}.
+\]
+Setting the last expression to one gives $0.4+0.4t^2=1-1.6t+0.8t^2$, hence $t^2-4t+1.5=0$. The roots are $2\mp\sqrt{5/2}$. Both are positive, so the first two junctions within half a wavelength follow directly from $d/\lambda=\arctan(t)/(2\pi)$.
+\begin{center}\small
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Junction & $t$ & $d/\lambda$ & $y(d)$ & Required $y_{\rm stub}$\\\midrule
+1 & 0.41886 & 0.06313 & $1+\jin1.58114$ & $-\jin1.58114$\\
+2 & 3.58114 & 0.20666 & $1-\jin1.58114$ & $+\jin1.58114$\\\bottomrule
+\end{tabular*}
+\end{center}
+Substituting $t=0.41886$, for example, gives $y(d)=(0.4+\jin1.21886)/(0.66491+\jin0.16754)\simeq1+\jin1.58114$. For $y(d)=1+\jin b$, a shorted $Z_0$ stub of length $s$ adds $y_{\rm stub}=-\jin\cot(\beta s)$. At junction 1, $b=+\sqrt{5/2}$, so $\beta s_1=\arctan(1/\sqrt{5/2})$. At junction 2, $b$ has the opposite sign and the first positive solution is $\beta s_2=\pi-\beta s_1$. Division by $2\pi$ gives $s_1/\lambda=0.089754$ and $s_2/\lambda=0.410246$. At either junction,
+\[
+ y_{\rm total}=(1+\jin b)-\jin b=1,\qquad \zin=Z_0/y_{\rm total}=50+\jin0\oh .
+\]
+Slide 19 chooses the shorter \emph{open} stub at junction 2. An open stub has $y_{\rm open}=\jin\tan(\beta s_{\rm open})$. Adding $\lambda/4$ changes the electrical angle by $\pi/2$, and $-\cot(a+\pi/2)=\tan a$. The shorted length $0.410246\lambda$ therefore supplies the same $+\jin1.58114$ as an open length of $0.160246\lambda$, which rounds to the slide's $0.16\lambda$.
+\subhead{Series line and quarter-wave transformer}
+For the same load, $\gl=(-0.5-\jin)/(1.5-\jin)=(1-\jin8)/13$. Thus $\rho=\sqrt{65}/13=0.620174$ and $\phi=-82.875^\circ$. Moving toward the source rotates $\Gamma$ clockwise. The first real-axis crossing occurs at $-180^\circ$, where $\Gamma=-\rho$. With angles in radians,
+\[
+ \frac{d_Q}{\lambda}=\frac{\phi+\pi}{4\pi}=0.134896,\qquad
+ R'=50\frac{1-\rho}{1+\rho}=11.72178\oh .
+\]
+A transformer of length $\lambda/4=0.50\unit m$ and impedance $Z_t=\sqrt{50R'}=24.20927\oh$ inverts this real resistance. Its input is $Z_t^2/R'=50\oh$. The preceding $50\oh$ series line is $0.26979\unit m$ long for $\lambda=2\unit m$.
+\newpage
+\pageheading{Verification against the Explorer}
+The AI reran the presets and entered Example 2-14 in the offline browser. Table 1 compares the equation results on page 1 with the tool. Each extremum pair lists the maximum first, then the minimum, measured from the load. The program reports the first location on the extended line and flags a location beyond the entered $0.25\unit m$ segment.
+\tabletitle{Table 1.\quad Bare line at $\ell=\lambda/8$}
+{\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+& & \multicolumn{3}{c}{Hand calculation} & \multicolumn{3}{c}{Explorer output}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Load & VSWR$^{a}$ & $\gl$ & $\zin$ ($\Omega$) & $d_{\max},d_{\min}$ (m) & $\rho\angle\phi$ & $\zin$ ($\Omega$) & $d_{\max},d_{\min}$ (m)\\\midrule
+Short & $\infty$ & $-1$ & $+\jin50$ & 0.50, 0 & $1\angle180^\circ$ & $+\jin50$ & 0.50, 0\\
+Open & $\infty$ & $+1$ & $-\jin50$ & 0, 0.50 & $1\angle0^\circ$ & $-\jin50$ & 0, 0.50\\
+Matched & 1 & $0$ & $50$ & \un & $0^{b}$ & $50$ & \un\\
+$+\jin50\oh$ & $\infty$ & $+\jin$ & $\infty$ & 0.25, 0.75 & $1\angle90^\circ$ & $\infty$ & 0.25, 0.75\\
+\bottomrule
+\end{tabular*}\par}
+{\footnotesize $^{a}$Hand and tool VSWR agreed in every row. \quad $^{b}$The tool reported the matched reflection phase as undefined.\par}
+
+The matched-load preset also gave $50+\jin0\oh$ after either matching method, as expected. The open, short and pure reactance absorb zero average power, so a lossless network cannot match them to a positive real resistance. The tool flagged all three as impossible.
+\tabletitle{Table 2.\quad Matching Example 2-14, $Z_L=25-\jin50\oh$}
+{\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Design & Chapter 2 slides & Hand & Explorer & Explorer $\zin$ ($\Omega$)\\\midrule
+Stub 1 & $(.063,.09)$ short & $(.06313,.08975)$ & $(.06313,.08975)$ & $50+\jin0$\\
+Stub 2 & $(.207,.16)$ open & $(.20666,.41025)$ & $(.20666,.41025)$ & $50+\jin0$\\
+Transformer & \textit{outside example} & $(.13490,24.2093)$ & $(.13490,24.2093)$ & $50+\jin0$\\\bottomrule
+\end{tabular*}\par}
+{\footnotesize Stub entries are $(d/\lambda,s/\lambda)$. The hand and Explorer designs use a shorted stub at each alternative junction. Transformer entries are $(d_Q/\lambda,Z_t)$ with $Z_t$ in ohms and a $\lambda/4$ transformer.\par}
+
+All three networks had a predicted input of $50+\jin0\oh$. The largest measured complex input error was below $6\times10^{-14}\oh$ before rounding. The slide's second termination accounts for the $\lambda/4$ difference on page 2. For comparison, the bare line at $\ell=\lambda/8$ gave $\zin=11.765-\jin2.941\oh$ by substitution and in the tool.
+
+\subhead{A moving crest and fixed nodes}
+With $\ell=\lambda=2\unit m$ and incident amplitude 1, the matched line has $v(d,t)=\cos(\theta+\beta d)$, where $\theta=\omega t$. A particular crest obeys $d/\lambda=1-\theta/(2\pi)$. A short adds a reflected wave of opposite sign, giving $v(d,t)=-2\sin\theta\sin(\beta d)$. Its nodes are fixed for the entire cycle.
+\begin{center}\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Playback phase & $0^\circ$ & $90^\circ$ & $180^\circ$ & $270^\circ$ & $360^\circ$\\\midrule
+Matched crest, expected and observed $d/\lambda$ & 1 & 0.75 & 0.50 & 0.25 & 0\\
+Short, observed load voltage $v(0,t)$ & 0 & 0 & 0 & 0 & 0\\\bottomrule
+\end{tabular*}
+\end{center}
+During synchronized playback the short also retained nodes at $d/\lambda=0.5$ and 1. The model was checked every $0.1^\circ$, and the browser's drawn curves were checked through a full playback cycle. Offline rendering passed. Direct opening by double-click on my computer remains untested in the project record.
+\newpage
+\pageheading{Two changes to the same line}
+Both experiments use $Z_0=50\oh$, $f=100\unit{MHz}$ and $v_p=2.00\times10^8\unit{m/s}$, giving $\lambda=2\unit m$. The initial load is $30+\jin40\oh$. Direct substitution gives $\gl=(-20+\jin40)/(80+\jin40)=+\jin/2$. Its magnitude is $0.5$, so the predicted VSWR is $(1+0.5)/(1-0.5)=3$.
+\subhead{What if only the length changes?}
+The load fixes $\gl$. Changing $\ell$ samples a different point on the same standing wave. At $\ell=0.25\unit m$, the round-trip phase $2\beta\ell=\pi/2$, so the input reflection coefficient is $(\jin/2)e^{-\jin\pi/2}=+0.5$. The impedance ratio is $(1+0.5)/(1-0.5)=3$. Adding $0.50\unit m$ rotates the input reflection coefficient through another $\pi$ radians and changes its sign. Adding a total of $1.00\unit m=\lambda/2$ completes a full turn.
+\begin{center}\small
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}ccccc@{}}\toprule
+$\ell$ (m) & Predicted $\Gamma(\ell)$ & Predicted $\zin$ & Explorer $\zin$ & Explorer VSWR\\\midrule
+0.25 & $+0.5$ & $150\oh$ & $150\oh$ & 3\\
+0.75 & $-0.5$ & $50/3\oh$ & $16.66667\oh$ & 3\\
+1.25 & $+0.5$ & $150\oh$ & $150\oh$ & 3\\\bottomrule
+\end{tabular*}
+\end{center}
+Each value came from changing the length field with the load held fixed. The line changes the relative phase of the two waves along its length. Since it is lossless, their amplitude ratio is the same everywhere. The local impedance therefore repeats every half wavelength while the ratio of maximum to minimum voltage stays fixed.
+\subhead{What if the load reactance changes sign?}
+For both measurements set $\ell=1\unit m$. Changing $30+\jin40\oh$ to $30-\jin40\oh$ conjugates $\gl$ because $Z_0$ is real. Its phase changes from $+90^\circ$ to $-90^\circ$, a half-turn. At the old maximum the two voltages now interfere destructively. Moving $\lambda/4=0.50\unit m$ from that point restores constructive interference. The prediction is that the maximum and minimum exchange locations while the envelope bounds, 1.5 and 0.5, and VSWR, 3, are preserved.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth,height=4.35cm,scale only axis=false,
+ xmin=0,xmax=1,ymin=.4,ymax=1.62, xtick={0,.25,.5,.75,1},ytick={.5,1,1.5},
+ xlabel={$d$ from load (m)},ylabel={$|V(d)|/|V^+|$}, axis lines=left,
+ axis line style={muted},tick style={muted},ymajorgrids=true,grid style={rulecolor},
+ tick label style={font=\small},label style={font=\small},legend style={draw=none,font=\small,at={(0.50,1.03)},anchor=south,legend columns=2},samples=121,domain=0:1]
+\addplot[teal,very thick] {sqrt(1.25+sin(360*x))};\addlegendentry{$30+\jin40\oh$}
+\addplot[warm,very thick,dashed] {sqrt(1.25-sin(360*x))};\addlegendentry{$30-\jin40\oh$}
+\end{axis}
+\end{tikzpicture}\par
+{\small\sffamily\color{muted}Normalized magnitudes calculated from $|1+\gl e^{-\jin2\beta d}|$ for the two loads.}
+\end{center}
+The Explorer gave $(d_{\max},d_{\min})=(0.25,0.75)\unit m$ for the inductive load and $(0.75,0.25)\unit m$ for the capacitive load. It displayed VSWR $=3$ for both. At $\ell=\lambda/2$ the measured input also reproduced each load, $30+\jin40\oh$ and $30-\jin40\oh$, respectively.
+\newpage
+\pageheading{Where the AI went wrong}
+I reported that the Smith chart animation was stuck on step 1. For the Complex preset, that step locates $30+\jin40\oh$ on the chart. The next six steps show the series move and the matching operation for each of the three networks. The freeze made it impossible to follow any path to the matched center.
+
+The AI reproduced the symptom using the saved draft of the playback function. It set the click time to $1000\unit{ms}$ and the first frame timestamp to $992\unit{ms}$. These were test inputs. A browser can deliver a frame whose timestamp precedes the click handler's reading of the clock. The draft subtracted the click time and searched for a step starting at or before $-8\unit{ms}$. All step times were nonnegative, so the search returned index $-1$. Reading the missing step raised an error before the code could request another frame.
+
+The AI fixed the clock by taking the first frame's own timestamp as its origin. With the same test inputs, that frame had zero elapsed time. The repaired replay showed all seven steps and ended with a canvas identical to the initial complete chart. A separate run of the current controller at twice normal speed also finished after a pause and resume.
+\subhead{Reflection}
+I asked for a calculator that I could open offline and for the formulas to be shown clearly enough to check by hand. The AI saved time on the parts that would otherwise have required repeating the same work across several views. For example, the calculator, the Smith chart and the voltage animation all need the same reflection coefficient. The AI connected those views to the same line model and ran the open, short and matched cases after interface changes. Repeating them mattered because the same $|\gl|=1$ readout can belong to three different terminations. At $\lambda/8$ the open and short inputs have opposite signs, and the reactive load has an input pole. Checking those three readouts exercises parts of the model that a VSWR test alone would miss.
+
+I asked for an explanation of what each line and dot represented because the first drawing gave too little information to follow the match. Later I reported the freeze. Those two problems needed different checks. A correct final dot at the center could verify the endpoint, but only playing the sequence showed whether a viewer could get from the load to that dot. I also asked for synchronized voltage plots and a phase scrubber. On a shorted line the entire trace passes through zero at one instant. Moving the scrubber makes it possible to check which points stay at zero and qualify as nodes.
+
+\flag{confirm before submitting} My clearest takeaway from the course example was how to decide whether a different stub length is actually an error. Seeing $0.41025\lambda$ beside $0.16\lambda$, I would first compare the susceptance that each branch adds at the junction. Both supply $+\jin1.58$ in normalized units. That comparison also changed how I read the length experiment. Following the phase of the reflected wave explains how the input resistance can fall from $150\oh$ to about $16.7\oh$ while the VSWR stays at 3.
+\subhead{Sources}
+{\small \href{https://github.com/verytastytaco/eece380-track-a/blob/56d89d98e2ecedffecfdd77ce21a071bfa1739be/EECE380_Extra_Credit_Assignment-1.pdf}{EECE 380 extra-credit assignment}, pp.\ 1--2. Y. Tawk, \href{https://github.com/verytastytaco/eece380-track-a/blob/56d89d98e2ecedffecfdd77ce21a071bfa1739be/references/Chapter\%202_Part\%208.pdf}{\textit{Chapter 2, Part 8}}, Example 2-14, slides 17--19. The project records include the \href{https://github.com/verytastytaco/eece380-track-a/blob/56d89d98e2ecedffecfdd77ce21a071bfa1739be/index.html}{Explorer source}, \href{https://github.com/verytastytaco/eece380-track-a/blob/56d89d98e2ecedffecfdd77ce21a071bfa1739be/verification.md}{verification record} and \href{https://github.com/verytastytaco/eece380-track-a/commit/4f991e1c3b36a82376e894a469fd5dc5c511ec8f}{Smith playback fix}.\par}
+\newpage
+\fancyfoot[R]{\sffamily\footnotesize\color{muted} Appendix A}
+\pageheading{Appendix A. Complete AI conversation}
+\flag{Insert the complete shared AI conversation link here.}
+
+If the project used multiple conversations, include a link to each one. A complete PDF export of the conversations may be appended here in place of the links.
+\end{document}
